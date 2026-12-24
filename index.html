@@ -168,7 +168,8 @@ svg.spine{height:min(80vh,900px);width:auto;max-width:100%;display:block;overflo
 .d-note{font-size:11.5px;color:var(--muted);border-left:2px solid var(--border-2);padding-left:9px;line-height:1.5}
 .body-host{display:flex;justify-content:center}
 svg.body-svg{width:100%;max-width:420px;height:auto;display:block}
-.body-shape{fill:var(--body-fill);stroke:var(--body-stroke);stroke-width:1.2}
+.body-shape{fill:var(--body-fill);stroke:none}
+.body-halo{fill:var(--body-stroke);stroke:none}
 .zone{fill:var(--accent);fill-opacity:.07;stroke:var(--border-2);stroke-width:.6;cursor:pointer;transition:fill-opacity .15s}
 .zone:hover{fill-opacity:.32}
 .zone.active{fill:var(--nerve);fill-opacity:.62;stroke:var(--nerve);stroke-width:.9;filter:drop-shadow(0 0 3px var(--nerve-glow))}
@@ -617,44 +618,57 @@ const SYMPTOMS = [
   {id:'coccygodynia', name:'Кокцигодиния', segments:['S5','Co']}
 ];
 /* =========================================================================
-   BODY GEOMETRY
-   A single landmark table drives BOTH the silhouette and the dermatome
-   zones, so a zone cannot drift away from the body part it describes.
-
-   Canon used (en.wikipedia.org/wiki/Body_proportions):
-     figure = 7.5 heads tall, head = 59 units, shoulders = 2 head widths,
-     elbow at waist level, wrist at crotch level, fingertips at mid-thigh.
-   Landmarks (en.wikipedia.org/wiki/Dermatome_(anatomy), ASIA key points):
-     T4 nipple, T6 xiphoid, T10 umbilicus, T12 inguinal ligament,
-     L2 anterior thigh, L3 medial epicondyle, L4 medial malleolus,
-     L5 dorsum of foot, S1 calcaneus, S2 popliteal fossa, S3 gluteal fold,
-     S4/S5 perianal.
-   Local coordinates: centre x = 100, y grows down, head top y = 10,
-   sole y = 448.  The back view reuses the same coordinates via translate.
+   BODY GEOMETRY — revised after the Opus review (8-head canon).
+   A single landmark table drives both the silhouette and the zones.
+   Canon: 8 heads (head = 54.75), shoulders 1.95 head, elbow at waist level,
+   wrist at crotch level, fingertips at mid-thigh, legs converge at the knee.
+   Landmarks per ASIA key points (T4 nipple, T6 xiphoid, T10 umbilicus,
+   T12 inguinal ligament, L4 medial malleolus, L5 dorsum of foot, S1 heel).
+   Local coordinates: centre x = 100, y grows down, top y = 10, sole y = 448.
    ========================================================================= */
 const BODY = {
-  top: 10, chin: 69, headCy: 39.5, headRx: 22, headRy: 29.5,
-  neckTop: 58, neckBot: 96, neckR1: 11, neckR2: 16,
-  shoulderY: 104, shoulderX: 64, shoulderR: 14,
-  elbowY: 178, elbowX: 50, elbowR: 11,
-  wristY: 232, wristX: 46, wristR: 8.5,
-  tipY: 268, tipX: 44, tipR: 7.5,
-  chestY: 128, xiphoidY: 152, waistY: 174, navelY: 187,
-  inguinalY: 222, crotchY: 232, hipX: 84, hipR: 17,
-  kneeY: 335, kneeX: 84, kneeR: 11,
-  calfY: 370, calfR: 12.5,
-  ankleY: 416, ankleX: 86, ankleR: 7.5,
-  soleY: 448, footR: 9.5
+  top: 10, chin: 65, headCy: 37.5, headRx: 20, headRy: 27.5,
+  neckTop: 54, neckBot: 86, neckR1: 11.5, neckR2: 14,
+  shoulderY: 100, shoulderX: 57, shoulderR: 12.5,
+  elbowY: 166, elbowX: 49, elbowR: 9,
+  wristY: 226, wristX: 45, wristR: 6,
+  tipY: 268, tipX: 45, tipR: 1.8,
+  chestY: 119.5, xiphoidY: 137, waistY: 166, navelY: 174,
+  inguinalY: 222, crotchY: 230, hipX: 82, hipY: 222, hipR: 18,
+  kneeY: 330, kneeX: 88, kneeR: 10.5,
+  calfY: 366, calfX: 89, calfR: 12,
+  ankleY: 428, ankleX: 88, ankleR: 6,
+  soleY: 448
 };
 
-/* head with a tapered jaw, and the trunk outline (symmetric around x = 100) */
-const HEAD_D = 'M 100 10 C 111 10 122 17 122 34 C 122 52 114 66 100 69 ' +
-  'C 86 66 78 52 78 34 C 78 17 89 10 100 10 Z';
-const TORSO_D = 'M 100 88 C 86 88 72 92 64 100 C 56 104 53 112 56 120 ' +
-  'C 58 126 66 128 70 132 C 72 146 74 160 76 174 C 66 186 60 200 62 214 ' +
-  'C 63 226 76 232 100 232 C 124 232 137 226 138 214 C 140 200 134 186 124 174 ' +
-  'C 126 160 128 146 130 132 C 134 128 142 126 144 120 C 147 112 144 104 136 100 ' +
-  'C 128 92 114 88 100 88 Z';
+/* head with jaw line and chin; ears; trunk outline (symmetric around x = 100) */
+const HEAD_D = 'M 100 10 C 112 10 120 19 120 32 C 120 38 119.5 42 119 45 ' +
+  'C 118 52 114 58 108 62 C 105 64.5 102.5 65 100 65 C 97.5 65 95 64.5 92 62 ' +
+  'C 86 58 82 52 81 45 C 80.5 42 80 38 80 32 C 80 19 88 10 100 10 Z';
+const EAR_D = 'M 80.5 33 C 77 32 76 36 76.5 40 C 77 44 78.5 47 81 47 Z';
+const TORSO_D = 'M 100 80 C 94 80 89 81 87 83 C 80 87 68 88 58 91 C 50 94 46 102 47 112 ' +
+  'C 47 118 54 122 64 124 C 66 138 70 152 72 164 C 73 172 70 184 67 194 ' +
+  'C 63 204 61 214 63 222 C 70 228 86 230 100 230 C 114 230 130 228 137 222 ' +
+  'C 139 214 137 204 133 194 C 130 184 127 172 128 164 C 130 152 134 138 136 124 ' +
+  'C 146 122 153 118 153 112 C 154 102 150 94 142 91 C 132 88 120 87 113 83 ' +
+  'C 111 81 106 80 100 80 Z';
+
+/* hand: palm outline + four fingers + thumb (anatomical position, palm forward) */
+const PALM_D = 'M 39 226 L 51 226 C 52.5 234 53.5 242 53 249 C 50 251 40 251 37 249 ' +
+  'C 36.5 242 37.5 234 39 226 Z';
+const FINGERS = [
+  [39.2, 249, 2.1, 265, 1.7],
+  [43.4, 250, 2.2, 268, 1.8],
+  [47.6, 250, 2.1, 266, 1.7],
+  [51.4, 248, 1.8, 261, 1.5]
+];
+const THUMB = [38.5, 231, 3, 35.5, 245, 2.1];
+
+/* feet: front outline (big toe medial) and the heel seen from behind */
+const FOOT_FRONT_D = 'M 82 424 C 81.5 432 79 439 77.5 443 C 76.5 446.5 78.5 448 82 448 ' +
+  'L 95 448 C 98 448 99 446 98.2 443 C 97 438 94.5 432 94 424 Z';
+const HEEL_BACK_D = 'M 82 424 C 81.5 434 81 442 83 446 C 85 449 91 449 93 446 ' +
+  'C 95 442 94.5 434 94 424 Z';
 
 function mir(x, flip) { return flip ? 200 - x : x; }
 
@@ -681,11 +695,12 @@ function capsuleD(x1, y1, r1, x2, y2, r2, flip, n) {
   return 'M ' + pts.join(' L ') + ' Z';
 }
 
-/* Silhouette split in two groups, so that zones can be clipped to the
-   trunk or to the limbs (a zone can never paint over the wrong part). */
+/* Silhouette split in two groups, so zones can be clipped to trunk or limbs */
 function bodyParts() {
   const trunk = [];
   trunk.push({t:'path', d:HEAD_D});
+  trunk.push({t:'path', d:EAR_D});
+  trunk.push({t:'path', d:EAR_D, mirror:true});
   trunk.push({t:'path', d:capsuleD(100, BODY.neckTop, BODY.neckR1, 100, BODY.neckBot, BODY.neckR2)});
   trunk.push({t:'path', d:TORSO_D});
 
@@ -693,20 +708,20 @@ function bodyParts() {
   [false, true].forEach(function (fl) {
     limbs.push({t:'path', d:capsuleD(BODY.shoulderX, BODY.shoulderY, BODY.shoulderR,
                                      BODY.elbowX, BODY.elbowY, BODY.elbowR, fl)});
-    limbs.push({t:'path', d:capsuleD(BODY.elbowX, BODY.elbowY, BODY.elbowR,
+    limbs.push({t:'path', d:capsuleD(BODY.elbowX, BODY.elbowY, BODY.elbowR + 0.5,
                                      BODY.wristX, BODY.wristY, BODY.wristR, fl)});
-    limbs.push({t:'path', d:capsuleD(BODY.wristX, BODY.wristY, BODY.wristR,
-                                     BODY.tipX, BODY.tipY, BODY.tipR, fl)});
-    limbs.push({t:'path', d:capsuleD(BODY.wristX + 2, BODY.wristY + 6, 6.5,
-                                     BODY.wristX - 9, BODY.wristY + 20, 5.5, fl)});
-    limbs.push({t:'path', d:capsuleD(BODY.hipX, BODY.crotchY - 4, BODY.hipR,
+    limbs.push({t:'path', d:PALM_D, mirror:fl});
+    FINGERS.forEach(function (f) {
+      limbs.push({t:'path', d:capsuleD(f[0], f[1], f[2], f[0], f[3], f[4], fl, 6)});
+    });
+    limbs.push({t:'path', d:capsuleD(THUMB[0], THUMB[1], THUMB[2], THUMB[3], THUMB[4], THUMB[5], fl, 6)});
+    limbs.push({t:'path', d:capsuleD(BODY.hipX, BODY.hipY, BODY.hipR,
                                      BODY.kneeX, BODY.kneeY, BODY.kneeR, fl)});
     limbs.push({t:'path', d:capsuleD(BODY.kneeX, BODY.kneeY, BODY.kneeR,
-                                     BODY.ankleX - 1, BODY.calfY, BODY.calfR, fl)});
-    limbs.push({t:'path', d:capsuleD(BODY.ankleX - 1, BODY.calfY, BODY.calfR,
+                                     BODY.calfX, BODY.calfY, BODY.calfR, fl)});
+    limbs.push({t:'path', d:capsuleD(BODY.calfX, BODY.calfY, BODY.calfR,
                                      BODY.ankleX, BODY.ankleY, BODY.ankleR, fl)});
-    limbs.push({t:'path', d:capsuleD(BODY.ankleX, BODY.ankleY - 4, 8,
-                                     BODY.ankleX, BODY.soleY, BODY.footR, fl)});
+    limbs.push({t:'path', d:FOOT_FRONT_D, mirror:fl});
   });
   return {trunk: trunk, limbs: limbs};
 }
@@ -716,10 +731,9 @@ function bodyShapes() {
   return p.trunk.concat(p.limbs);
 }
 /* =========================================================================
-   DERMATOME ZONES
-   Every shape is generated from the BODY landmark table (see 08_body_geo.js)
-   and tagged with a view: 'front' | 'back' | 'both'.
-   Draw order = array order: later shapes sit on top (small zones last).
+   DERMATOME ZONES — revised after the Opus review (8-head canon).
+   Coordinates come from the BODY landmark table (08_body_geo2.js).
+   view: 'front' | 'back' | 'both'; draw order = array order.
    ========================================================================= */
 function zone(id, label, segments, view, shapes, note) {
   const out = [];
@@ -731,115 +745,115 @@ function zone(id, label, segments, view, shapes, note) {
 }
 function armPair(fn) { return [fn(false), fn(true)]; }
 
-/* arm zones are identical on both views, so they are generated once */
+/* arm / hand zones: identical geometry in both views */
 const ARM_ZONES = [
   zone('outer-arm', 'Външна мишница', ['C5'], 'both', armPair(function (fl) {
-    return {t:'path', d:capsuleD(BODY.shoulderX - 7, BODY.shoulderY + 2, 12,
-                                 BODY.elbowX - 6, BODY.elbowY - 4, 9, fl)};
+    return {t:'path', d:capsuleD(BODY.shoulderX - 6, BODY.shoulderY + 2, 10.5,
+                                 BODY.elbowX - 6, BODY.elbowY - 2, 8, fl)};
   })),
-  zone('forearm-thumb', 'Предмишница, ръка и палец', ['C6'], 'both',
+  zone('forearm-thumb', 'Предмишница, длан и палец', ['C6'], 'both',
     armPair(function (fl) {
-      return {t:'path', d:capsuleD(BODY.elbowX - 6, BODY.elbowY + 4, 10,
-                                   BODY.wristX - 5, BODY.wristY, 8, fl)};
+      return {t:'path', d:capsuleD(BODY.elbowX - 6, BODY.elbowY + 4, 8,
+                                   BODY.wristX - 4, BODY.wristY, 5.5, fl)};
     }).concat(armPair(function (fl) {
-      return {t:'path', d:capsuleD(BODY.wristX, BODY.wristY + 2, 9, BODY.tipX, BODY.tipY, 8, fl)};
+      return {t:'path', d:PALM_D, mirror: fl};
     })).concat(armPair(function (fl) {
-      return {t:'path', d:capsuleD(BODY.wristX + 2, BODY.wristY + 6, 6.5,
-                                   BODY.wristX - 9, BODY.wristY + 20, 5.5, fl)};
+      return {t:'path', d:capsuleD(THUMB[0], THUMB[1], THUMB[2] + 1.2, THUMB[3], THUMB[4], THUMB[5] + 1.2, fl, 6)};
+    })).concat(armPair(function (fl) {
+      return {t:'path', d:capsuleD(FINGERS[0][0], FINGERS[0][1] + 2, 3.2, FINGERS[0][0], FINGERS[0][3], 2.8, fl, 6)};
     }))),
   zone('inner-arm', 'Вътрешна мишница и лакът', ['T1'], 'both', armPair(function (fl) {
-    return {t:'path', d:capsuleD(BODY.shoulderX + 6, BODY.shoulderY + 4, 11,
-                                 BODY.elbowX + 6, BODY.elbowY, 8, fl)};
+    return {t:'path', d:capsuleD(BODY.shoulderX + 6, BODY.shoulderY + 4, 10,
+                                 BODY.elbowX + 6, BODY.elbowY, 7, fl)};
   })),
   zone('inner-forearm', 'Вътрешна предмишница (корен C8)', ['T1'], 'both', armPair(function (fl) {
-    return {t:'path', d:capsuleD(BODY.elbowX + 6, BODY.elbowY + 6, 9,
-                                 BODY.wristX + 5, BODY.wristY - 4, 7, fl)};
+    return {t:'path', d:capsuleD(BODY.elbowX + 6, BODY.elbowY + 6, 7,
+                                 BODY.wristX + 5, BODY.wristY - 4, 5, fl)};
   })),
-  zone('middle-finger', 'Среден пръст', ['C7'], 'both', [
-    {t:'ellipse', cx:BODY.tipX, cy:BODY.tipY + 6, rx:7, ry:8},
-    {t:'ellipse', cx:200 - BODY.tipX, cy:BODY.tipY + 6, rx:7, ry:8}
-  ]),
-  zone('little-finger', 'Малък пръст (корен C8)', ['T1'], 'both', [
-    {t:'ellipse', cx:BODY.tipX + 6, cy:BODY.tipY - 6, rx:7, ry:8},
-    {t:'ellipse', cx:200 - BODY.tipX - 6, cy:BODY.tipY - 6, rx:7, ry:8}
-  ])
+  zone('middle-finger', 'Среден пръст', ['C7'], 'both', armPair(function (fl) {
+    return {t:'path', d:capsuleD(FINGERS[1][0], FINGERS[1][1] - 2, 3.4, FINGERS[1][0], FINGERS[1][3] + 1, 2.8, fl, 6)};
+  })),
+  zone('little-finger', 'Малък пръст (корен C8)', ['T1'], 'both',
+    armPair(function (fl) {
+      return {t:'path', d:capsuleD(FINGERS[2][0], FINGERS[2][1] - 2, 3.2, FINGERS[2][0], FINGERS[2][3] + 1, 2.8, fl, 6)};
+    }).concat(armPair(function (fl) {
+      return {t:'path', d:capsuleD(FINGERS[3][0], FINGERS[3][1] - 2, 2.8, FINGERS[3][0], FINGERS[3][3] + 1, 2.4, fl, 6)};
+    })))
 ];
 
 const ZONES = [
-  /* ---------- neck first, head on top (so the chin stays face) ---------- */
+  /* neck first, head on top so the chin stays face */
   zone('neck-front', 'Предна част на врата', ['C3'], 'front',
-    [{t:'path', d:capsuleD(100, BODY.neckTop, BODY.neckR1 + 1, 100, BODY.neckBot + 2, BODY.neckR2 + 1)}]),
+    [{t:'path', d:capsuleD(100, BODY.neckTop - 2, BODY.neckR1 + 1, 100, BODY.neckBot + 2, BODY.neckR2 + 1)}]),
   zone('neck-back', 'Задна част на врата', ['C3'], 'back',
-    [{t:'path', d:capsuleD(100, BODY.neckTop, BODY.neckR1 + 1, 100, BODY.neckBot + 2, BODY.neckR2 + 1)}]),
+    [{t:'path', d:capsuleD(100, BODY.neckTop - 2, BODY.neckR1 + 1, 100, BODY.neckBot + 2, BODY.neckR2 + 1)}]),
   zone('head-front', 'Лице', [], 'front', [{t:'path', d:HEAD_D}],
     'Лицето се инервира от тригеминалния нерв (n. trigeminus, V1–V3), а не от гръбначен корен. Затова изтръпване по лицето не е радикулопатия — то насочва към тригеминална невралгия или централна причина. Границата с шийните дерматоми (C2–C3) минава по долната челюст и зад ухото.'),
   zone('head-back', 'Тил (задна част на главата)', ['C2'], 'back', [{t:'path', d:HEAD_D}]),
 
-  /* ---------- front trunk (T2..L1) ---------- */
+  /* front trunk: T2..L1 (T4 = nipple 119.5, T6 = xiphoid 137, T10 = navel 174) */
   zone('chest-upper', 'Горна част на гръдния кош (аксила)', ['T2', 'T3'], 'front',
-    [{t:'rect', x:44, y:BODY.neckBot, w:112, h:22}]),
+    [{t:'rect', x:40, y:96, w:120, h:19}]),
   zone('chest-nipple', 'Гръден кош (ниво на зърната, T4)', ['T4'], 'front',
-    [{t:'rect', x:44, y:118, w:112, h:22}]),
+    [{t:'rect', x:40, y:115, w:120, h:9}]),
   zone('chest-lower', 'Долна част на гръдния кош (мечовиден израстък)', ['T5', 'T6', 'T7'], 'front',
-    [{t:'rect', x:44, y:140, w:112, h:26}]),
+    [{t:'rect', x:40, y:124, w:120, h:27}]),
   zone('abdomen-upper', 'Горна част на корема', ['T8', 'T9'], 'front',
-    [{t:'rect', x:44, y:166, w:112, h:16}]),
+    [{t:'rect', x:40, y:151, w:120, h:18}]),
   zone('abdomen-umbilicus', 'Пъп (T10)', ['T10'], 'front',
-    [{t:'rect', x:44, y:182, w:112, h:14}]),
+    [{t:'rect', x:40, y:169, w:120, h:9}]),
   zone('abdomen-lower', 'Долна част на корема', ['T11'], 'front',
-    [{t:'rect', x:44, y:196, w:112, h:12}]),
+    [{t:'rect', x:40, y:178, w:120, h:10}]),
   zone('groin', 'Ингвинална област (слабини)', ['T12', 'L1'], 'front',
-    [{t:'rect', x:44, y:208, w:112, h:32}])
+    [{t:'rect', x:40, y:188, w:120, h:34}])
 ];
-/* ---------- back trunk, legs, pelvis (order matters: later = on top) ---------- */
+/* back trunk, legs, pelvis — later shapes sit on top */
 ZONES.push.apply(ZONES, [
   zone('back-upper', 'Горна междулопатъчна област', ['T2', 'T3', 'T4'], 'back',
-    [{t:'rect', x:44, y:BODY.neckBot, w:112, h:44}]),
+    [{t:'rect', x:40, y:96, w:120, h:19}]),
   zone('back-mid', 'Средна гръбна област', ['T5', 'T6', 'T7', 'T8'], 'back',
-    [{t:'rect', x:44, y:140, w:112, h:42}]),
+    [{t:'rect', x:40, y:115, w:120, h:36}]),
   zone('back-lower', 'Долна гръбна и поясна област', ['T9', 'T10', 'T11', 'T12'], 'back',
-    [{t:'rect', x:44, y:182, w:112, h:66}]),
+    [{t:'rect', x:40, y:151, w:120, h:61}]),
 
   zone('front-thigh-upper', 'Предно бедро (горна част)', ['L2'], 'front',
-    [{t:'rect', x:44, y:232, w:112, h:68}]),
+    [{t:'rect', x:40, y:222, w:120, h:50}]),
   zone('front-thigh-lower', 'Предно бедро (долна част) и коляно', ['L3'], 'front',
-    [{t:'rect', x:44, y:300, w:112, h:50}]),
+    [{t:'rect', x:40, y:272, w:120, h:60}]),
   zone('inner-shin', 'Вътрешен прасец и вътрешен глезен', ['L4'], 'front',
-    [{t:'rect', x:85, y:350, w:13, h:60}, {t:'rect', x:102, y:350, w:13, h:60}]),
+    [{t:'rect', x:88, y:332, w:14, h:116}, {t:'rect', x:98, y:332, w:14, h:116}]),
   zone('outer-shin', 'Външен прасец', ['L5'], 'front',
-    [{t:'rect', x:70, y:350, w:14, h:60}, {t:'rect', x:116, y:350, w:14, h:60}]),
+    [{t:'rect', x:74, y:332, w:14, h:98}, {t:'rect', x:112, y:332, w:14, h:98}]),
   zone('foot-top', 'Свод на ходилото и голям пръст (L5)', ['L5'], 'front',
-    [{t:'ellipse', cx:BODY.ankleX, cy:428, rx:14, ry:22},
-     {t:'ellipse', cx:200 - BODY.ankleX, cy:428, rx:14, ry:22}]),
+    [{t:'ellipse', cx:BODY.ankleX - 2, cy:438, rx:12, ry:12},
+     {t:'ellipse', cx:200 - (BODY.ankleX - 2), cy:438, rx:12, ry:12}]),
   zone('back-thigh', 'Задна част на бедрото', ['S1', 'S2'], 'back',
-    [{t:'rect', x:44, y:258, w:112, h:80}]),
+    [{t:'rect', x:40, y:244, w:120, h:86}]),
   zone('back-calf', 'Задно прасе и подколенна ямка (S2)', ['S1', 'S2'], 'back',
-    [{t:'rect', x:44, y:340, w:112, h:80}]),
+    [{t:'rect', x:40, y:330, w:120, h:96}]),
   zone('heel', 'Пета и външен ръб на ходилото (S1)', ['S1'], 'back',
-    [{t:'ellipse', cx:BODY.ankleX, cy:430, rx:14, ry:20},
-     {t:'ellipse', cx:200 - BODY.ankleX, cy:430, rx:14, ry:20}]),
+    [{t:'ellipse', cx:BODY.ankleX, cy:440, rx:11, ry:9},
+     {t:'ellipse', cx:200 - BODY.ankleX, cy:440, rx:11, ry:9}]),
   zone('buttock', 'Седалище', ['S2', 'S3'], 'back',
-    [{t:'ellipse', cx:82, cy:244, rx:21, ry:21}, {t:'ellipse', cx:118, cy:244, rx:21, ry:21}]),
+    [{t:'ellipse', cx:82, cy:228, rx:19, ry:19}, {t:'ellipse', cx:118, cy:228, rx:19, ry:19}]),
   zone('coccyx', 'Опашна кост (кокцигеална област)', ['S5', 'Co'], 'back',
-    [{t:'ellipse', cx:100, cy:248, rx:9, ry:11}]),
+    [{t:'ellipse', cx:100, cy:218, rx:6.5, ry:8}]),
   zone('saddle', 'Седловидна зона (тазово дъно)', ['S3', 'S4', 'S5'], 'back',
-    [{t:'ellipse', cx:100, cy:266, rx:12, ry:15}])
+    [{t:'ellipse', cx:100, cy:232, rx:11, ry:12}])
 ]);
 
 /* arms sit above the trunk zones, shoulders above the arms */
 ZONES.push.apply(ZONES, ARM_ZONES);
 ZONES.push.apply(ZONES, [
   zone('shoulder-front', 'Рамо (над раменната става)', ['C4'], 'front', armPair(function (fl) {
-    return {t:'path', d:capsuleD(70, 102, 12, 58, 116, 14, fl)};
+    return {t:'path', d:capsuleD(64, 96, 10, 52, 108, 11, fl)};
   })),
   zone('shoulder-back', 'Задно рамо и горен трапец', ['C4'], 'back', armPair(function (fl) {
-    return {t:'path', d:capsuleD(70, 102, 12, 58, 116, 14, fl)};
+    return {t:'path', d:capsuleD(64, 96, 10, 52, 108, 11, fl)};
   }))
 ]);
 
-/* Clip assignment: zones are clipped to the trunk or to the limbs, so an
-   arm zone can never paint over the chest. Shoulder / pelvis zones span
-   both and use the full body clip. */
+/* Clip assignment: trunk zones never paint on the limbs and vice versa */
 const LIMB_ZONES = ['outer-arm', 'forearm-thumb', 'inner-arm', 'inner-forearm',
   'middle-finger', 'little-finger', 'front-thigh-upper', 'front-thigh-lower',
   'inner-shin', 'outer-shin', 'foot-top', 'back-thigh', 'back-calf', 'heel'];
@@ -901,6 +915,7 @@ function shapeEl(sh, cls){
   else if (sh.t === 'rect') e = svgEl('rect', {x:sh.x, y:sh.y, width:sh.w, height:sh.h, rx:(sh.rx || 0)});
   else e = svgEl('path', {d:sh.d});
   if (cls) e.setAttribute('class', cls);
+  if (sh.mirror) e.setAttribute('transform', 'matrix(-1 0 0 1 200 0)');
   return e;
 }
 
@@ -1058,7 +1073,7 @@ function buildSpine(){
    ========================================================================= */
 function buildBody() {
   const svg = svgEl('svg', {
-    viewBox: '28 0 344 464', class: 'body-svg', role: 'img',
+    viewBox: '26 0 348 464', class: 'body-svg', role: 'img',
     'aria-label': 'Дерматомна карта на човешкото тяло — преден и заден изглед'
   });
   const parts = bodyParts();
@@ -1070,12 +1085,20 @@ function buildBody() {
     c[1].forEach(function (sh) { cp.appendChild(shapeEl(sh)); });
     defs.appendChild(cp);
   });
+  /* one unified contour: a dilated copy of every part, drawn under the figure
+     (parts themselves have no stroke, so no seams between capsules) */
+  const ol = svgEl('filter', {id: 'ol', x: '-10%', y: '-10%', width: '120%', height: '120%'});
+  ol.appendChild(svgEl('feMorphology', {operator: 'dilate', radius: '0.8'}));
+  defs.appendChild(ol);
   svg.appendChild(defs);
 
   [['front', 0], ['back', 200]].forEach(function (cfg) {
     const view = cfg[0], dx = cfg[1];
     const g = svgEl('g', {class: 'bodywrap', 'data-view': view});
     if (dx) g.setAttribute('transform', 'translate(' + dx + ',0)');
+    const halo = svgEl('g', {class: 'body-halo', filter: 'url(#ol)'});
+    all.forEach(function (sh) { halo.appendChild(shapeEl(sh)); });
+    g.appendChild(halo);
     all.forEach(function (sh) { g.appendChild(shapeEl(sh, 'body-shape')); });
 
     const groups = {
