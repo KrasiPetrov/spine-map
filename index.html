@@ -38,6 +38,7 @@ html[data-theme="light"]{
   --bone-1:#f5ecd8; --bone-2:#c0a97f; --bone-shade:#a08a63; --arch:#c9b48e;
   --disc-1:#9fb0c6; --disc-2:#7d8ea6;
   --body-fill:#dfe8f5; --body-stroke:#c2d2e6;
+  --massage:#db2777; --massage2:#ea580c;
   --shadow:0 10px 26px rgba(20,40,80,.12);
 }
 html,body{margin:0;padding:0}
@@ -175,6 +176,19 @@ svg.body-svg{width:100%;max-width:420px;height:auto;display:block}
 .zone.active{fill:var(--nerve);fill-opacity:.62;stroke:var(--nerve);stroke-opacity:1;stroke-width:.9;filter:drop-shadow(0 0 3px var(--nerve-glow))}
 .bodywrap.has-active .zone:not(.active){fill-opacity:.02}
 .view-label{font-size:9.5px;letter-spacing:2.4px;fill:var(--muted);font-weight:700}
+/* ---------- massage / trigger points ---------- */
+.mp{cursor:pointer}
+.mp .mpr{fill:none;stroke:var(--massage);stroke-width:1;opacity:.62;transition:.15s}
+.mp .mpd{fill:var(--massage);stroke:var(--panel);stroke-width:.9;transition:.15s}
+.mp.trig .mpr{stroke:var(--massage2)}
+.mp.trig .mpd{fill:var(--massage2)}
+.mp:hover .mpr{opacity:1;stroke-width:1.7}
+.mp.on .mpr{opacity:1;stroke-width:2;stroke:var(--nerve)}
+.mp.on .mpd{fill:var(--nerve)}
+.bodywrap.has-active .mp:not(.on){opacity:.3}
+.mp.dim{opacity:.12}
+.body-svg.no-points .points{display:none}
+.d-id.pt{color:var(--massage)}
 /* ---------- footer ---------- */
 .disclaimer{max-width:1100px;margin:8px auto 26px;padding:12px 18px;border-top:1px solid var(--border);
   font-size:11px;line-height:1.6;color:var(--muted)}
@@ -252,6 +266,8 @@ svg.body-svg{width:100%;max-width:420px;height:auto;display:block}
         <div class="row"><span class="sw nerve" style="background:var(--nerve)"></span> Гръбначномозъчно коренче</div>
         <div class="row"><span class="sw" style="background:var(--cord)"></span> Гръбначен мозък / cauda equina</div>
         <div class="row"><span class="sw" style="background:var(--accent)"></span> Дерматомна зона</div>
+        <div class="row"><span class="sw" style="background:var(--massage);border-radius:50%"></span> Акупресурна точка</div>
+        <div class="row"><span class="sw" style="background:var(--massage2);border-radius:50%"></span> Тригерна точка</div>
         <div class="row">Клик = заключва · Esc = изчиства</div>
       </div>
     </section>
@@ -266,7 +282,7 @@ svg.body-svg{width:100%;max-width:420px;height:auto;display:block}
   </aside>
   <aside class="col col-body">
     <section class="panel">
-      <h2>Дерматоми <span class="hint">клик върху зона</span></h2>
+      <h2>Дерматоми <button id="ptToggle" class="chip on" type="button" aria-pressed="true" title="Покажи/скрий масажните точки">&#9679; масажни точки</button></h2>
       <div class="body-host" id="bodyHost"></div>
     </section>
   </aside>
@@ -881,6 +897,119 @@ const ORGANS = Object.keys(ORGAN_META).map(function (id) {
 const ORGAN_BY_ID = {};
 ORGANS.forEach(function (o) { ORGAN_BY_ID[o.id] = o; });
 /* =========================================================================
+   MASSAGE / TRIGGER POINTS
+   kind: 'acu'     — acupressure point (WHO standard acupuncture locations)
+         'trigger' — myofascial trigger point (Travell & Simons)
+   Coordinates are body-local (see BODY): centre x = 100, y grows down.
+   segs = spine levels the point is used for; zone = matching dermatome zone.
+   ========================================================================= */
+const MASSAGE_POINTS = [
+  /* ---------- head, neck, shoulder ---------- */
+  {id:'gb20', name:'GB20 · Фънчи', kind:'acu', view:'back', x:87, y:60,
+   segs:['C1','C2','C3'], zone:'head-back',
+   where:'Вдлъбнатината под тилната кост, между двата мускула на врата (2–3 см от средната линия).',
+   for:'Тилно главоболие, цервикокраниалгия, световъртеж, напрежение в горния врат.',
+   how:'Два палеца под тила, натиск нагоре и леко навътре, 20–30 секунди с дълбоко дишане; 3–5 пъти.'},
+  {id:'gb21', name:'GB21 · Дзиендзин', kind:'acu', view:'back', x:64, y:94,
+   segs:['C4','C5'], zone:'shoulder-back',
+   where:'Средата на горния ръб на трапеца, между шията и рамото.',
+   for:'Напрежение в рамото и трапеца, главоболие от стрес, болка в раменния пояс.',
+   how:'Захващате мускула с палец и показалец и го притискате 15–20 секунди; после леко разтриване към лопатката.',
+   caution:'Не се стимулира при бременност — силното притискане може да предизвика контракции.'},
+  {id:'tp-lev', name:'Тригер · levator scapulae', kind:'trigger', view:'back', x:62, y:106,
+   segs:['C4','C5'], zone:'shoulder-back',
+   where:'Горният ъгъл на лопатката, там където мускулът се залавя за нея.',
+   for:'Скованост при обръщане на главата, болка в рамото и между лопатките.',
+   how:'Търсите болезнено възле и го задържате с палец 20–30 секунди, докато бавно въртите главата настрани; 2–3 пъти.'},
+
+  /* ---------- thorax ---------- */
+  {id:'tp-rhomb', name:'Тригер · ромбоиден мускул', kind:'trigger', view:'back', x:74, y:122,
+   segs:['T2','T3','T4','T5'], zone:'back-upper',
+   where:'Между гръбнака и вътрешния ръб на лопатката, на ниво T3–T5.',
+   for:'Печаща болка между лопатките, болка при дълго седене пред компютър.',
+   how:'Топка за тенис (или палец) между лопатката и гръбнака, притискане 30–60 секунди с бавно дишане; после разтриване.'},
+  {id:'bl13', name:'BL13 · Фейшу', kind:'acu', view:'back', x:88, y:112,
+   segs:['T2','T3','T4'], zone:'back-upper',
+   where:'1,5 цуна странично от гръбнака, на нивото на T3 (долния ъгъл на лопатката).',
+   for:'Болка в горната част на гърба, кашлица, задух, напрежение в гръдния кош.',
+   how:'Палец или юмрук, притискане 20–30 секунди; редувате двете страни.'},
+
+  /* ---------- lumbar, pelvis ---------- */
+  {id:'bl23', name:'BL23 · Шъншу', kind:'acu', view:'back', x:88, y:205,
+   segs:['L1','L2','L3'], zone:'back-lower',
+   where:'1,5 цуна странично от гръбнака, на нивото на L2 (малко под пъпа отзад).',
+   for:'Болка в кръста, умора в поясната мускулатура, бъбречен дискомфорт.',
+   how:'Два палеца от двете страни на гръбнака, кръгови движения 1–2 минути; натискът е към тялото, не надолу.'},
+  {id:'tp-ql', name:'Тригер · quadratus lumborum', kind:'trigger', view:'back', x:70, y:196,
+   segs:['T12','L1','L2'], zone:'back-lower',
+   where:'Страничната част на кръста, между долното ребро и таза (на 2–3 пръста от гръбнака).',
+   for:'Остра и тъпа болка в кръста, болка при изправяне и при завъртане, „заключен“ кръст.',
+   how:'С юмрук или топка — натиск 30–60 секунди; после нежно разтягане настрани (ръка нагоре и наклон).'},
+  {id:'tp-gmed', name:'Тригер · gluteus medius', kind:'trigger', view:'back', x:76, y:216,
+   segs:['L4','L5','S1'], zone:'buttock',
+   where:'Външната част на седалището, малко под илиачния гребен.',
+   for:'Нощна болка в кръста и хълбока, болка при ходене, „лъжлив“ ишиас.',
+   how:'Лакът или топка за тенис върху точката, 60–90 секунди на страната; дишате дълбоко.'},
+  {id:'gb30', name:'GB30 · Хуантяо', kind:'acu', view:'back', x:84, y:236,
+   segs:['L5','S1','S2'], zone:'buttock',
+   where:'В седалището, на границата между външната и средната трета на линията от сакрума към бедрото.',
+   for:'Ишиас, болка в седалището, скованост на хълбока, слабост в крака.',
+   how:'Лакът или палец, дълбок натиск 20–30 секунди; усещането да „слиза“ по крака е нормално.'},
+  {id:'bl36', name:'BL36 · Чънфу', kind:'acu', view:'back', x:92, y:250,
+   segs:['S1','S2'], zone:'back-thigh',
+   where:'В седалищната гънка, по средата между седалището и задната част на бедрото.',
+   for:'Ишиас, болка по задната част на бедрото, тазова болка.',
+   how:'Притискане с палец нагоре 20–30 секунди, после разтриване по посока на бедрото.'},
+  {id:'bl35', name:'BL35 · Хуейян', kind:'acu', view:'back', x:92, y:224,
+   segs:['S5','Co'], zone:'coccyx',
+   where:'Половин цун странично от върха на опашната кост.',
+   for:'Кокцигодиния — болка при сядане, дискомфорт в опашната кост.',
+   how:'Много лек натиск с върха на пръста 30–60 секунди; не се натиска силно — тъканта е чувствителна.'},
+
+  /* ---------- leg ---------- */
+  {id:'bl40', name:'BL40 · Уейчжун', kind:'acu', view:'back', x:88, y:338,
+   segs:['L4','L5','S1','S2'], zone:'back-calf',
+   where:'Точно в средата на подколенната ямка (гънката зад коляното).',
+   for:'Лумбаго и ишиас — класическа точка „за кръста“; болка по задната част на крака.',
+   how:'Натиск с два палеца 20–30 секунди с дълбоко дишане; често се усеща отскачане надолу по прасеца.'},
+  {id:'bl60', name:'BL60 · Кунлун', kind:'acu', view:'back', x:84, y:430,
+   segs:['L5','S1'], zone:'heel',
+   where:'Между външния глезен и ахилесовото сухожилие.',
+   for:'Ишиас, болка в петата и глезена, главоболие.',
+   how:'Захващате с палец и показалец от двете страни на сухожилието, 20–30 секунди.'},
+
+  /* ---------- arm and hand ---------- */
+  {id:'li11', name:'LI11 · Цючи', kind:'acu', view:'front', x:43, y:164,
+   segs:['C5','C6'], zone:'outer-arm',
+   where:'Външният край на гънката на лакътя, когато ръката е свита.',
+   for:'Болка в лакътя и рамото, изтръпване по външната мишница.',
+   how:'Палец, натиск 20–30 секунди в свита ръка; после 5–6 бавни кръгови движения.'},
+  {id:'li4', name:'LI4 · Хегу', kind:'acu', view:'front', x:40, y:242,
+   segs:['C6','C7'], zone:'forearm-thumb',
+   where:'В гънката между палеца и показалеца (върха на мускулния хълм).',
+   for:'Главоболие и болка в лицето, болка в ръката и палеца, общо обезболяване.',
+   how:'Притискате с палеца на другата ръка 20–30 секунди с кръгови движения; редувате ръцете.',
+   caution:'Не се стимулира при бременност — класическо противопоказание.'},
+  {id:'si3', name:'SI3 · Хоуси', kind:'acu', view:'front', x:51, y:248,
+   segs:['T1'], zone:'little-finger',
+   where:'По улнарния (малкия пръст) ръб на дланта, зад петата метакарпална кост.',
+   for:'Скованост във врата и рамото, тилно главоболие, болка по вътрешната предмишница.',
+   how:'Малка топка за тенис в дланта, притискане 30–60 секунди, после леко разтриване.'},
+  {id:'pc6', name:'PC6 · Нейгуан', kind:'acu', view:'front', x:52, y:208,
+   segs:['T1','T2','T3','T4'], zone:'inner-forearm',
+   where:'На вътрешната предмишница, 3 пръста над гънката на китката, между две сухожилия.',
+   for:'Гадене и световъртеж (вкл. от цервикална причина), стягане в гърдите, тревожност.',
+   how:'Натиск с палеца 20–30 секунди с дълбоко дишане; при нужда с втора ръка отгоре.'},
+  {id:'st36', name:'ST36 · Дзусанли', kind:'acu', view:'front', x:83, y:352,
+   segs:['L3','L4'], zone:'outer-shin',
+   where:'4 пръста под коляното, един пръст странично от пищяла (в мускула).',
+   for:'Болка в коляното, слабост в краката, общ тонус и умора.',
+   how:'Натиск с палец 30–60 секунди, после разтриване надолу по прасеца.'}
+];
+
+const POINT_BY_ID = {};
+MASSAGE_POINTS.forEach(function (p) { POINT_BY_ID[p.id] = p; });
+/* =========================================================================
    GEOMETRY — lateral view (anterior on the right, spinous processes left).
    Physiological S-curve: cervical lordosis, thoracic kyphosis,
    lumbar lordosis, sacral kyphosis.
@@ -1123,6 +1252,21 @@ function buildBody() {
     g.appendChild(groups.limbs);
     g.appendChild(groups.body);
 
+    /* massage / trigger points: on top of everything, clipped to the body */
+    const pg = svgEl('g', {'clip-path': 'url(#clip-body)', class: 'points'});
+    MASSAGE_POINTS.forEach(function (pt) {
+      if (pt.view !== view) return;
+      const p = svgEl('g', {class: 'mp ' + (pt.kind === 'trigger' ? 'trig' : 'acu'),
+        'data-point': pt.id, tabindex: '0', role: 'button', 'aria-label': pt.name});
+      const ti = svgEl('title');
+      ti.textContent = pt.name + ' — ' + pt.for;
+      p.appendChild(ti);
+      p.appendChild(svgEl('circle', {class: 'mpr', cx: pt.x, cy: pt.y, r: 4.6}));
+      p.appendChild(svgEl('circle', {class: 'mpd', cx: pt.x, cy: pt.y, r: 2.1}));
+      pg.appendChild(p);
+    });
+    g.appendChild(pg);
+
     const label = svgEl('text', {class: 'view-label', x: 100, y: 458, 'text-anchor': 'middle'});
     label.textContent = (view === 'front') ? 'ОТПРЕД' : 'ОТЗАД';
     g.appendChild(label);
@@ -1149,7 +1293,7 @@ function focusItem(){ return state.hov || state.sel; }
 function itemKey(it){ return it ? it.type + ':' + it.id : ''; }
 
 function computeHighlight(item){
-  const hl = {segs:new Set(), zones:new Set(), organs:new Set(), symptoms:new Set()};
+  const hl = {segs:new Set(), zones:new Set(), organs:new Set(), symptoms:new Set(), points:new Set()};
   if (!item) return hl;
   if (item.type === 'segment') {
     const s = SEG_BY_ID[item.id];
@@ -1157,6 +1301,7 @@ function computeHighlight(item){
     hl.segs.add(s.id);
     s.dermatomeZones.forEach(function(z){ hl.zones.add(z); });
     s.innervatedOrgans.forEach(function(o){ hl.organs.add(o); });
+    MASSAGE_POINTS.forEach(function(p){ if (p.segs.indexOf(s.id) !== -1) hl.points.add(p.id); });
   } else if (item.type === 'organ') {
     const o = ORGAN_BY_ID[item.id];
     if (!o) return hl;
@@ -1169,9 +1314,19 @@ function computeHighlight(item){
     const z = ZONE_BY_ID[item.id];
     if (!z) return hl;
     hl.zones.add(z.id);
+    MASSAGE_POINTS.forEach(function(p){ if (p.zone === z.id) hl.points.add(p.id); });
     z.segments.forEach(function(id){
       hl.segs.add(id);
       SEG_BY_ID[id].innervatedOrgans.forEach(function(o){ hl.organs.add(o); });
+    });
+  } else if (item.type === 'point') {
+    const p = POINT_BY_ID[item.id];
+    if (!p) return hl;
+    hl.points.add(p.id);
+    if (p.zone) hl.zones.add(p.zone);
+    p.segs.forEach(function(id){
+      hl.segs.add(id);
+      if (SEG_BY_ID[id]) SEG_BY_ID[id].dermatomeZones.forEach(function(z){ hl.zones.add(z); });
     });
   } else if (item.type === 'symptom') {
     const sy = SYMPTOMS.filter(function(s){ return s.id === item.id; })[0];
@@ -1197,6 +1352,9 @@ function applyHighlight(){
   qsa('.bodywrap', els.body).forEach(function(w){
     w.classList.toggle('has-active', hl.zones.size > 0);
   });
+  qsa('.mp', els.body).forEach(function(m){
+    m.classList.toggle('on', hl.points.has(m.getAttribute('data-point')));
+  });
   qsa('.organ', els.organList).forEach(function(o){
     o.classList.toggle('active', hl.organs.has(o.getAttribute('data-id')));
   });
@@ -1221,6 +1379,12 @@ function applyFilter(){
       ok = org.segments.some(function(id){ return matchSet.has(id); });
     }
     o.classList.toggle('dim', !ok);
+  });
+  qsa('.mp', els.body).forEach(function(m){
+    const pt = POINT_BY_ID[m.getAttribute('data-point')];
+    let ok = state.region === 'all' || pt.segs.some(function(id){ return SEG_BY_ID[id] && SEG_BY_ID[id].region === state.region; });
+    if (ok && matchSet) ok = pt.segs.some(function(id){ return matchSet.has(id); });
+    m.classList.toggle('dim', !ok);
   });
 }
 
@@ -1318,6 +1482,16 @@ function detailEmpty(){
     'Или посочи орган отляво / зона от силуета — картата ще освети връзката. ' +
     'Клик заключва избора, <kbd>Esc</kbd> го изчиства.</p>';
 }
+function detailPoint(p){
+  const isTrig = (p.kind === 'trigger');
+  return '<div class="d-head"><div class="d-id text pt">' + (isTrig ? '✚' : '◎') + '</div><div><h3>' + esc(p.name) + '</h3>' +
+      '<span class="badge">' + (isTrig ? 'тригерна точка' : 'акупресурна точка') + '</span></div></div>' +
+    '<div class="d-block"><h4>Къде се намира</h4><p>' + esc(p.where) + '</p></div>' +
+    '<div class="d-block"><h4>При болки в тази зона</h4><p>' + esc(p.for) + '</p></div>' +
+    '<div class="d-block"><h4>Как се масажира</h4><p>' + esc(p.how) + '</p></div>' +
+    (p.caution ? '<div class="d-block"><p class="d-note">⚠ ' + esc(p.caution) + '</p></div>' : '') +
+    '<div class="d-block"><h4>Свързани нива</h4><div class="chips">' + segChips(p.segs) + '</div></div>';
+}
 function renderDetail(){
   const item = state.sel || state.hov;
   const key = itemKey(item) + '|' + (state.sel ? 'sel' : 'hov');
@@ -1328,6 +1502,7 @@ function renderDetail(){
   else if (item.type === 'segment') html = detailSegment(SEG_BY_ID[item.id]);
   else if (item.type === 'organ') html = detailOrgan(ORGAN_BY_ID[item.id]);
   else if (item.type === 'zone') html = detailZone(ZONE_BY_ID[item.id]);
+  else if (item.type === 'point') html = detailPoint(POINT_BY_ID[item.id]);
   else html = detailSymptom(SYMPTOMS.filter(function(s){ return s.id === item.id; })[0]);
   els.detail.innerHTML = html;
 }
@@ -1422,6 +1597,11 @@ function buildIndex(){
     SEARCH_INDEX.push({type:'symptom', id:sy.id, key:'!', title:sy.name, sub:'симптом · ' + sy.segments.join(', '),
       hay:sy.name.toLowerCase()});
   });
+  MASSAGE_POINTS.forEach(function(pt){
+    SEARCH_INDEX.push({type:'point', id:pt.id, key:(pt.kind === 'trigger' ? '✺' : '◎'), title:pt.name,
+      sub:'масаж · ' + pt.segs.join(', '),
+      hay:(pt.name + ' масаж масажна точка акупресура акупресурна тригер тригерна ' + pt.where + ' ' + pt.for + ' ' + pt.how).toLowerCase()});
+  });
 }
 
 function searchIndex(q){
@@ -1432,8 +1612,8 @@ function searchIndex(q){
   });
 }
 
-const GROUP_LABEL = {segment:'Прешлени', organ:'Органи и структури', zone:'Дерматомни зони', symptom:'Симптоми'};
-const GROUP_ORDER = ['segment','organ','zone','symptom'];
+const GROUP_LABEL = {segment:'Прешлени', organ:'Органи и структури', zone:'Дерматомни зони', symptom:'Симптоми', point:'Масажни точки'};
+const GROUP_ORDER = ['segment','organ','zone','symptom','point'];
 
 function matchedSegments(res){
   const set = new Set();
@@ -1441,6 +1621,7 @@ function matchedSegments(res){
     if (e.type === 'segment') { set.add(e.id); return; }
     if (e.type === 'organ') ORGAN_BY_ID[e.id].segments.forEach(function(id){ set.add(id); });
     if (e.type === 'zone') ZONE_BY_ID[e.id].segments.forEach(function(id){ set.add(id); });
+    if (e.type === 'point') POINT_BY_ID[e.id].segs.forEach(function(id){ set.add(id); });
     if (e.type === 'symptom') {
       SYMPTOMS.filter(function(s){ return s.id === e.id; })[0].segments.forEach(function(id){ set.add(id); });
     }
@@ -1538,15 +1719,26 @@ function init(){
   applyHighlight();
   applyFilter();
 
-  /* body silhouette: delegated hover / click on zones */
-  els.body.addEventListener('mousemove', function(ev){
-    const z = ev.target && ev.target.closest ? ev.target.closest('.zone') : null;
-    hoverItem(z ? {type:'zone', id:z.getAttribute('data-zone')} : null);
-  });
+  /* body silhouette: delegated hover / click on zones and massage points */
+  function bodyHit(ev){
+    const el = ev.target && ev.target.closest ? ev.target.closest('.zone, .mp') : null;
+    if (!el) return null;
+    if (el.classList.contains('mp')) return {type:'point', id: el.getAttribute('data-point')};
+    return {type:'zone', id: el.getAttribute('data-zone')};
+  }
+  els.body.addEventListener('mousemove', function(ev){ hoverItem(bodyHit(ev)); });
   els.body.addEventListener('mouseleave', function(){ hoverItem(null); });
   els.body.addEventListener('click', function(ev){
-    const z = ev.target && ev.target.closest ? ev.target.closest('.zone') : null;
-    if (z) selectItem({type:'zone', id:z.getAttribute('data-zone')});
+    const it = bodyHit(ev);
+    if (it) selectItem(it);
+  });
+
+  /* toggle massage points */
+  const ptBtn = document.getElementById('ptToggle');
+  if (ptBtn) ptBtn.addEventListener('click', function(){
+    const off = els.body.classList.toggle('no-points');
+    ptBtn.classList.toggle('on', !off);
+    ptBtn.setAttribute('aria-pressed', off ? 'false' : 'true');
   });
 
   /* search */
