@@ -905,12 +905,12 @@ ORGANS.forEach(function (o) { ORGAN_BY_ID[o.id] = o; });
    ========================================================================= */
 const MASSAGE_POINTS = [
   /* ---------- head, neck, shoulder ---------- */
-  {id:'gb20', name:'GB20 · Фънчи', kind:'acu', view:'back', x:87, y:60,
+  {id:'gb20', name:'GB20 · Фънчи', kind:'acu', mer:'GB', view:'back', x:87, y:60,
    segs:['C1','C2','C3'], zone:'head-back',
    where:'Вдлъбнатината под тилната кост, между двата мускула на врата (2–3 см от средната линия).',
    for:'Тилно главоболие, цервикокраниалгия, световъртеж, напрежение в горния врат.',
    how:'Два палеца под тила, натиск нагоре и леко навътре, 20–30 секунди с дълбоко дишане; 3–5 пъти.'},
-  {id:'gb21', name:'GB21 · Дзиендзин', kind:'acu', view:'back', x:64, y:94,
+  {id:'gb21', name:'GB21 · Дзиендзин', kind:'acu', mer:'GB', view:'back', x:64, y:94,
    segs:['C4','C5'], zone:'shoulder-back',
    where:'Средата на горния ръб на трапеца, между шията и рамото.',
    for:'Напрежение в рамото и трапеца, главоболие от стрес, болка в раменния пояс.',
@@ -928,14 +928,14 @@ const MASSAGE_POINTS = [
    where:'Между гръбнака и вътрешния ръб на лопатката, на ниво T3–T5.',
    for:'Печаща болка между лопатките, болка при дълго седене пред компютър.',
    how:'Топка за тенис (или палец) между лопатката и гръбнака, притискане 30–60 секунди с бавно дишане; после разтриване.'},
-  {id:'bl13', name:'BL13 · Фейшу', kind:'acu', view:'back', x:88, y:112,
+  {id:'bl13', name:'BL13 · Фейшу', kind:'acu', mer:'BL', view:'back', x:88, y:112,
    segs:['T2','T3','T4'], zone:'back-upper',
    where:'1,5 цуна странично от гръбнака, на нивото на T3 (долния ъгъл на лопатката).',
    for:'Болка в горната част на гърба, кашлица, задух, напрежение в гръдния кош.',
    how:'Палец или юмрук, притискане 20–30 секунди; редувате двете страни.'},
 
   /* ---------- lumbar, pelvis ---------- */
-  {id:'bl23', name:'BL23 · Шъншу', kind:'acu', view:'back', x:88, y:205,
+  {id:'bl23', name:'BL23 · Шъншу', kind:'acu', mer:'BL', view:'back', x:88, y:205,
    segs:['L1','L2','L3'], zone:'back-lower',
    where:'1,5 цуна странично от гръбнака, на нивото на L2 (малко под пъпа отзад).',
    for:'Болка в кръста, умора в поясната мускулатура, бъбречен дискомфорт.',
@@ -950,57 +950,57 @@ const MASSAGE_POINTS = [
    where:'Външната част на седалището, малко под илиачния гребен.',
    for:'Нощна болка в кръста и хълбока, болка при ходене, „лъжлив“ ишиас.',
    how:'Лакът или топка за тенис върху точката, 60–90 секунди на страната; дишате дълбоко.'},
-  {id:'gb30', name:'GB30 · Хуантяо', kind:'acu', view:'back', x:84, y:236,
+  {id:'gb30', name:'GB30 · Хуантяо', kind:'acu', mer:'GB', view:'back', x:84, y:236,
    segs:['L5','S1','S2'], zone:'buttock',
    where:'В седалището, на границата между външната и средната трета на линията от сакрума към бедрото.',
    for:'Ишиас, болка в седалището, скованост на хълбока, слабост в крака.',
    how:'Лакът или палец, дълбок натиск 20–30 секунди; усещането да „слиза“ по крака е нормално.'},
-  {id:'bl36', name:'BL36 · Чънфу', kind:'acu', view:'back', x:92, y:250,
+  {id:'bl36', name:'BL36 · Чънфу', kind:'acu', mer:'BL', view:'back', x:92, y:250,
    segs:['S1','S2'], zone:'back-thigh',
    where:'В седалищната гънка, по средата между седалището и задната част на бедрото.',
    for:'Ишиас, болка по задната част на бедрото, тазова болка.',
    how:'Притискане с палец нагоре 20–30 секунди, после разтриване по посока на бедрото.'},
-  {id:'bl35', name:'BL35 · Хуейян', kind:'acu', view:'back', x:92, y:224,
+  {id:'bl35', name:'BL35 · Хуейян', kind:'acu', mer:'BL', view:'back', x:92, y:224,
    segs:['S5','Co'], zone:'coccyx',
    where:'Половин цун странично от върха на опашната кост.',
    for:'Кокцигодиния — болка при сядане, дискомфорт в опашната кост.',
    how:'Много лек натиск с върха на пръста 30–60 секунди; не се натиска силно — тъканта е чувствителна.'},
 
   /* ---------- leg ---------- */
-  {id:'bl40', name:'BL40 · Уейчжун', kind:'acu', view:'back', x:88, y:338,
+  {id:'bl40', name:'BL40 · Уейчжун', kind:'acu', mer:'BL', view:'back', x:88, y:338,
    segs:['L4','L5','S1','S2'], zone:'back-calf',
    where:'Точно в средата на подколенната ямка (гънката зад коляното).',
    for:'Лумбаго и ишиас — класическа точка „за кръста“; болка по задната част на крака.',
    how:'Натиск с два палеца 20–30 секунди с дълбоко дишане; често се усеща отскачане надолу по прасеца.'},
-  {id:'bl60', name:'BL60 · Кунлун', kind:'acu', view:'back', x:84, y:430,
+  {id:'bl60', name:'BL60 · Кунлун', kind:'acu', mer:'BL', view:'back', x:84, y:430,
    segs:['L5','S1'], zone:'heel',
    where:'Между външния глезен и ахилесовото сухожилие.',
    for:'Ишиас, болка в петата и глезена, главоболие.',
    how:'Захващате с палец и показалец от двете страни на сухожилието, 20–30 секунди.'},
 
   /* ---------- arm and hand ---------- */
-  {id:'li11', name:'LI11 · Цючи', kind:'acu', view:'front', x:43, y:164,
+  {id:'li11', name:'LI11 · Цючи', kind:'acu', mer:'LI', view:'front', x:43, y:164,
    segs:['C5','C6'], zone:'outer-arm',
    where:'Външният край на гънката на лакътя, когато ръката е свита.',
    for:'Болка в лакътя и рамото, изтръпване по външната мишница.',
    how:'Палец, натиск 20–30 секунди в свита ръка; после 5–6 бавни кръгови движения.'},
-  {id:'li4', name:'LI4 · Хегу', kind:'acu', view:'front', x:40, y:242,
+  {id:'li4', name:'LI4 · Хегу', kind:'acu', mer:'LI', view:'front', x:40, y:242,
    segs:['C6','C7'], zone:'forearm-thumb',
    where:'В гънката между палеца и показалеца (върха на мускулния хълм).',
    for:'Главоболие и болка в лицето, болка в ръката и палеца, общо обезболяване.',
    how:'Притискате с палеца на другата ръка 20–30 секунди с кръгови движения; редувате ръцете.',
    caution:'Не се стимулира при бременност — класическо противопоказание.'},
-  {id:'si3', name:'SI3 · Хоуси', kind:'acu', view:'front', x:51, y:248,
+  {id:'si3', name:'SI3 · Хоуси', kind:'acu', mer:'SI', view:'front', x:51, y:248,
    segs:['T1'], zone:'little-finger',
    where:'По улнарния (малкия пръст) ръб на дланта, зад петата метакарпална кост.',
    for:'Скованост във врата и рамото, тилно главоболие, болка по вътрешната предмишница.',
    how:'Малка топка за тенис в дланта, притискане 30–60 секунди, после леко разтриване.'},
-  {id:'pc6', name:'PC6 · Нейгуан', kind:'acu', view:'front', x:52, y:208,
+  {id:'pc6', name:'PC6 · Нейгуан', kind:'acu', mer:'PC', view:'front', x:52, y:208,
    segs:['T1','T2','T3','T4'], zone:'inner-forearm',
    where:'На вътрешната предмишница, 3 пръста над гънката на китката, между две сухожилия.',
    for:'Гадене и световъртеж (вкл. от цервикална причина), стягане в гърдите, тревожност.',
    how:'Натиск с палеца 20–30 секунди с дълбоко дишане; при нужда с втора ръка отгоре.'},
-  {id:'st36', name:'ST36 · Дзусанли', kind:'acu', view:'front', x:83, y:352,
+  {id:'st36', name:'ST36 · Дзусанли', kind:'acu', mer:'ST', view:'front', x:83, y:352,
    segs:['L3','L4'], zone:'outer-shin',
    where:'4 пръста под коляното, един пръст странично от пищяла (в мускула).',
    for:'Болка в коляното, слабост в краката, общ тонус и умора.',
@@ -1009,6 +1009,28 @@ const MASSAGE_POINTS = [
 
 const POINT_BY_ID = {};
 MASSAGE_POINTS.forEach(function (p) { POINT_BY_ID[p.id] = p; });
+
+/* Meridian (TCM) of an acupressure point -> the organ it is named after.
+   'organ' points at ORGAN_META ids, so the chip links to the organ list. */
+const MERIDIAN = {
+  BL: {name:'Пикочен мехур (BL)', organ:'bladder'},
+  GB: {name:'Жлъчен мехур (GB)', organ:'liver'},
+  LI: {name:'Дебело черво (LI)', organ:'colon'},
+  SI: {name:'Тънко черво (SI)', organ:'smallIntestine'},
+  PC: {name:'Перикард (PC)', organ:'heart'},
+  ST: {name:'Стомах (ST)', organ:'stomach'}
+};
+function pointOrgans(p) {
+  const ids = [];
+  if (p.mer && MERIDIAN[p.mer]) ids.push(MERIDIAN[p.mer].organ);
+  p.segs.forEach(function (id) {
+    if (!SEG_BY_ID[id]) return;
+    (SEG_BY_ID[id].innervatedOrgans || []).forEach(function (o) {
+      if (ids.indexOf(o) === -1) ids.push(o);
+    });
+  });
+  return ids;
+}
 /* =========================================================================
    GEOMETRY — lateral view (anterior on the right, spinous processes left).
    Physiological S-curve: cervical lordosis, thoracic kyphosis,
@@ -1326,8 +1348,12 @@ function computeHighlight(item){
     if (p.zone) hl.zones.add(p.zone);
     p.segs.forEach(function(id){
       hl.segs.add(id);
-      if (SEG_BY_ID[id]) SEG_BY_ID[id].dermatomeZones.forEach(function(z){ hl.zones.add(z); });
+      if (SEG_BY_ID[id]) {
+        SEG_BY_ID[id].dermatomeZones.forEach(function(z){ hl.zones.add(z); });
+        SEG_BY_ID[id].innervatedOrgans.forEach(function(o){ hl.organs.add(o); });
+      }
     });
+    if (p.mer && MERIDIAN[p.mer]) hl.organs.add(MERIDIAN[p.mer].organ);
   } else if (item.type === 'symptom') {
     const sy = SYMPTOMS.filter(function(s){ return s.id === item.id; })[0];
     if (!sy) return hl;
@@ -1489,6 +1515,11 @@ function detailPoint(p){
     '<div class="d-block"><h4>Къде се намира</h4><p>' + esc(p.where) + '</p></div>' +
     '<div class="d-block"><h4>При болки в тази зона</h4><p>' + esc(p.for) + '</p></div>' +
     '<div class="d-block"><h4>Как се масажира</h4><p>' + esc(p.how) + '</p></div>' +
+    '<div class="d-block"><h4>Съответстващи органи</h4>' +
+      (p.mer && MERIDIAN[p.mer] ? '<p class="d-note">Меридиан ' + esc(MERIDIAN[p.mer].name) + ' → ' + esc(ORGAN_BY_ID[MERIDIAN[p.mer].organ].name) + '</p>' : '') +
+      '<div class="chips">' + pointOrgans(p).map(function(o){
+        return '<button class="chip" data-organ="' + o + '">' + esc(ORGAN_BY_ID[o].name) + '</button>';
+      }).join('') + '</div></div>' +
     (p.caution ? '<div class="d-block"><p class="d-note">⚠ ' + esc(p.caution) + '</p></div>' : '') +
     '<div class="d-block"><h4>Свързани нива</h4><div class="chips">' + segChips(p.segs) + '</div></div>';
 }
