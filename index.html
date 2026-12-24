@@ -170,8 +170,8 @@ svg.spine{width:100%;height:auto;max-height:86vh;display:block;overflow:visible}
 svg.body-svg{width:100%;height:auto;display:block}
 .body-shape{fill:var(--body-fill);stroke:none}
 .body-halo{fill:var(--body-stroke);stroke:none}
-.zone{fill:var(--accent);fill-opacity:.07;stroke:var(--border-2);stroke-width:.6;stroke-opacity:0;cursor:pointer;transition:fill-opacity .15s,stroke-opacity .15s}
-.zone:hover{fill-opacity:.32;stroke-opacity:.55}
+.zone{fill:var(--accent);fill-opacity:.13;stroke:var(--border-2);stroke-width:.7;stroke-opacity:.35;cursor:pointer;transition:fill-opacity .15s,stroke-opacity .15s}
+.zone:hover{fill-opacity:.34;stroke-opacity:.85}
 .zone.active{fill:var(--nerve);fill-opacity:.62;stroke:var(--nerve);stroke-opacity:1;stroke-width:.9;filter:drop-shadow(0 0 3px var(--nerve-glow))}
 .bodywrap.has-active .zone:not(.active){fill-opacity:.02}
 .view-label{font-size:9.5px;letter-spacing:2.4px;fill:var(--muted);font-weight:700}
@@ -189,6 +189,9 @@ svg.body-svg{width:100%;height:auto;display:block}
   paint-order:stroke;stroke:var(--panel);stroke-width:1.7;stroke-linejoin:round;pointer-events:none}
 .mp.on .mpl{fill:var(--nerve);stroke:var(--panel)}
 .mp:hover .mpl{fill:var(--text)}
+.body-svg.outline-mode .zone{fill-opacity:.03;stroke-opacity:.9;stroke:var(--accent);stroke-width:.8}
+.body-svg.outline-mode .zone:hover{fill-opacity:.22;stroke-opacity:1}
+.body-svg.outline-mode .zone.active{fill-opacity:.55}
 /* ---------- massage / trigger points ---------- */
 .mp{cursor:pointer}
 .mp .mpr{fill:none;stroke:var(--massage);stroke-width:1;opacity:.62;transition:.15s}
@@ -295,7 +298,7 @@ svg.body-svg{width:100%;height:auto;display:block}
   </aside>
   <aside class="col col-body">
     <section class="panel">
-      <h2>Дерматоми <button id="ptToggle" class="chip on" type="button" aria-pressed="true" title="Покажи/скрий масажните точки">&#9679; масажни точки</button></h2>
+      <h2>Дерматоми <button id="ptToggle" class="chip on" type="button" aria-pressed="true" title="Покажи/скрий масажните точки">&#9679; масажни точки</button><button id="olToggle" class="chip" type="button" aria-pressed="false" title="Контурен режим на зоните">&#9638; контури</button></h2>
       <div class="body-host" id="bodyHost"></div>
     </section>
   </aside>
@@ -861,8 +864,8 @@ ZONES.push.apply(ZONES, [
   zone('back-calf', 'Задно прасе и подколенна ямка (S2)', ['S1', 'S2'], 'back',
     [{t:'rect', x:40, y:330, w:120, h:96}]),
   zone('heel', 'Пета и външен ръб на ходилото (S1)', ['S1'], 'back',
-    [{t:'ellipse', cx:BODY.ankleX, cy:440, rx:11, ry:9},
-     {t:'ellipse', cx:200 - BODY.ankleX, cy:440, rx:11, ry:9}]),
+    [{t:'ellipse', cx:BODY.ankleX, cy:438, rx:11, ry:12},
+     {t:'ellipse', cx:200 - BODY.ankleX, cy:438, rx:11, ry:12}]),
   zone('buttock', 'Седалище', ['S2', 'S3'], 'back',
     [{t:'ellipse', cx:82, cy:228, rx:19, ry:19}, {t:'ellipse', cx:118, cy:228, rx:19, ry:19}]),
   zone('coccyx', 'Опашна кост (кокцигеална област)', ['S5', 'Co'], 'back',
@@ -1868,6 +1871,13 @@ function init(){
   }
   fitSpine();
   window.addEventListener('resize', fitSpine);
+
+  const olBtn = document.getElementById('olToggle');
+  if (olBtn) olBtn.addEventListener('click', function(){
+    const on = els.body.classList.toggle('outline-mode');
+    olBtn.classList.toggle('on', on);
+    olBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
 
   /* search */
   els.search.addEventListener('input', onSearchInput);
