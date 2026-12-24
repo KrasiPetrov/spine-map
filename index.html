@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Интерактивна карта на гръбначния стълб — инервация, дерматоми, радикулопатия</title>
+<meta name="description" content="Интерактивна анатомична карта на човешкия гръбначен стълб: C1–Co, инервация на органите, дерматоми и зони на изтръпване, радикулопатия.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f17'/%3E%3Cpath d='M16 5c-3 2.4-4.4 4.6-4.4 6.6 0 1.8 1.4 2.9 2.6 3.9 1.1.9 1.6 1.7 1.6 2.7 0 1.2-1.4 2-1.4 3.4 0 1.3 1.6 2.6 1.6 3.4' fill='none' stroke='%23ffd166' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{color-scheme:dark}
+html[data-theme="light"]{color-scheme:light}
+:root{
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --bg:#0b0f17; --g1:#12203a; --g2:#10222b; --bar:rgba(11,15,23,.86);
+  --panel:#0f1725; --panel-2:#131d2e; --panel-3:#18243a;
+  --border:#1d2a3f; --border-2:#27374f;
+  --text:#e9eefb; --text-2:#c2cfe4; --muted:#8496b1;
+  --accent:#38bdf8; --accent-tint:rgba(56,189,248,.13);
+  --nerve:#ffd166; --nerve-glow:rgba(255,209,102,.9);
+  --cord:#7ea9d6;
+  --bone-1:#e0d4bd; --bone-2:#9a8869; --bone-shade:#6f6047; --arch:#7a6a50;
+  --disc-1:#6a7c93; --disc-2:#3d4a5c;
+  --body-fill:#16233a; --body-stroke:#23354f;
+  --r:14px; --shadow:0 12px 32px rgba(0,0,0,.38);
+}
+html[data-theme="light"]{
+  --bg:#eef2f8; --g1:#dbe8fb; --g2:#e2f4f4; --bar:rgba(255,255,255,.88);
+  --panel:#ffffff; --panel-2:#f4f7fc; --panel-3:#e9f0fa;
+  --border:#d8e2f0; --border-2:#c3d3e8;
+  --text:#0e1b2c; --text-2:#33465e; --muted:#5d6f88;
+  --accent:#0ea5e9; --accent-tint:rgba(14,165,233,.11);
+  --nerve:#c2740a; --nerve-glow:rgba(224,142,11,.75);
+  --cord:#8aa7c9;
+  --bone-1:#f5ecd8; --bone-2:#c0a97f; --bone-shade:#a08a63; --arch:#c9b48e;
+  --disc-1:#9fb0c6; --disc-2:#7d8ea6;
+  --body-fill:#dfe8f5; --body-stroke:#c2d2e6;
+  --shadow:0 10px 26px rgba(20,40,80,.12);
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font); font-size:14px; line-height:1.45; color:var(--text);
+  min-height:100vh; -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1200px 700px at 12% -12%,var(--g1) 0%,transparent 60%),
+    radial-gradient(900px 620px at 100% 0%,var(--g2) 0%,transparent 55%),
+    var(--bg);
+}
+::selection{background:var(--accent);color:#04121c}
+button{font-family:inherit}
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:100; display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  padding:9px 18px; background:var(--bar); backdrop-filter:blur(10px); border-bottom:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:30px;height:30px;flex:0 0 auto}
+.brand h1{font-size:15px;margin:0;letter-spacing:.2px;white-space:nowrap}
+.brand .sub{margin:0;font-size:10px;color:var(--muted);letter-spacing:.7px;text-transform:uppercase}
+.search-wrap{position:relative;flex:1 1 250px;max-width:430px}
+#search{
+  width:100%; padding:9px 12px 9px 34px; border-radius:10px; border:1px solid var(--border-2);
+  background:var(--panel); color:var(--text); font-size:13px; outline:none;
+}
+#search:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+#search::placeholder{color:var(--muted)}
+.search-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;pointer-events:none;fill:none;stroke:var(--muted);stroke-width:1.8}
+.results{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:340px;overflow:auto;background:var(--panel);
+  border:1px solid var(--border-2);border-radius:12px;box-shadow:var(--shadow);padding:6px;z-index:110}
+.res-group{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);padding:7px 8px 3px}
+.res-item{display:flex;gap:9px;align-items:center;width:100%;text-align:left;background:transparent;border:0;
+  color:var(--text);padding:7px 8px;border-radius:8px;cursor:pointer;font-size:12.5px}
+.res-item:hover,.res-item:focus-visible{background:var(--accent-tint);outline:none}
+.res-item .k{font-family:var(--mono);font-size:11px;color:var(--accent);min-width:36px}
+.res-item small{color:var(--muted);font-size:11px}
+.res-empty{padding:10px 8px;font-size:12px;color:var(--muted)}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.fbtn{padding:6px 11px;border-radius:999px;border:1px solid var(--border-2);background:var(--panel);color:var(--text-2);
+  font-size:12px;cursor:pointer;transition:.15s;white-space:nowrap}
+.fbtn:hover{border-color:var(--accent);color:var(--text)}
+.fbtn.on{background:var(--accent-tint);border-color:var(--accent);color:var(--accent);font-weight:600}
+.icon-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border-2);background:var(--panel);
+  color:var(--text);cursor:pointer;font-size:15px;line-height:1;display:grid;place-items:center;transition:.15s}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+/* ---------- layout ---------- */
+.app{display:grid;grid-template-columns:300px auto 384px;gap:16px;padding:16px 18px 6px;
+  align-items:start;justify-content:center;max-width:1700px;margin:0 auto}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.left,.right{position:sticky;top:62px;align-self:start;max-height:calc(100vh - 76px);overflow-y:auto;padding-right:3px}
+.panel{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--border);
+  border-radius:var(--r);box-shadow:var(--shadow);padding:12px}
+.panel h2{margin:0 0 10px;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);
+  font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel h2 .hint{font-size:10px;letter-spacing:.2px;text-transform:none;font-weight:400;opacity:.8}
+/* ---------- left: organs / symptoms / legend ---------- */
+.organ-list{display:flex;flex-direction:column;gap:3px}
+.organ{display:flex;align-items:center;gap:9px;padding:5px 7px;border-radius:10px;border:1px solid transparent;
+  background:transparent;color:var(--text-2);text-align:left;width:100%;font-size:12.5px;cursor:pointer;transition:.14s}
+.organ:hover{background:var(--accent-tint);color:var(--text)}
+.organ.active{background:var(--accent-tint);border-color:var(--accent);color:var(--text)}
+.organ .abbr{flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:10px;
+  font-weight:700;letter-spacing:.2px;background:var(--panel-3);color:var(--accent);border:1px solid var(--border-2)}
+.organ.active .abbr{background:var(--accent);color:#04121c;border-color:var(--accent)}
+.organ .segs{font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.organ.dim{opacity:.3}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 9px;border-radius:999px;border:1px solid var(--border-2);background:var(--panel-3);color:var(--text-2);
+  font-size:11.5px;cursor:pointer;transition:.14s}
+.chip:hover{border-color:var(--accent);color:var(--text)}
+.chip.active{background:var(--accent-tint);border-color:var(--accent);color:var(--accent);font-weight:600}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:var(--muted)}
+.legend .row{display:flex;align-items:center;gap:9px}
+.legend .sw{width:15px;height:8px;border-radius:3px;flex:0 0 auto}
+.legend .sw.nerve{box-shadow:0 0 7px var(--nerve-glow)}
+/* ---------- center: spine ---------- */
+.spine-card{padding:6px 10px 10px}
+.spine-host{display:flex;justify-content:center}
+svg.spine{height:min(80vh,900px);width:auto;max-width:100%;display:block;overflow:visible}
+.seg{cursor:pointer}
+.seg *{transition:opacity .18s,stroke .18s,fill .18s}
+.seg .bone{fill:url(#boneGrad);stroke:var(--bone-shade);stroke-width:.8}
+.seg .disc{fill:url(#discGrad)}
+.seg .arch{fill:var(--arch);opacity:.85}
+.seg .spinous{fill:url(#boneGrad);stroke:var(--bone-shade);stroke-width:.6}
+.seg .nerve{fill:none;stroke:var(--nerve);stroke-width:2.4;stroke-linecap:round;opacity:.9}
+.seg .ganglion,.seg .tip{fill:var(--nerve);opacity:.95}
+.seg .tick{stroke:var(--border-2);stroke-width:1;fill:none}
+.seg .lab-txt{font-family:var(--mono);font-size:11px;fill:var(--muted);letter-spacing:.4px}
+.spine.has-active .seg{opacity:.18}
+.spine.has-active .seg.active{opacity:1}
+.seg.active .bone{stroke:var(--nerve);filter:drop-shadow(0 0 6px var(--nerve-glow))}
+.seg.active .spinous{stroke:var(--nerve)}
+.seg.active .nerve{stroke-width:3.6;animation:pulse 1.5s ease-in-out infinite}
+.seg.active .tip,.seg.active .ganglion{animation:pulse 1.5s ease-in-out infinite}
+.seg.active .lab-txt{fill:var(--nerve);font-weight:700}
+.seg.filtered{opacity:.1}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.cord{fill:none;stroke:var(--cord);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;opacity:.32}
+.cord.fine{stroke-width:1.4;opacity:.45}
+.cord-note{font-size:8.5px;fill:var(--muted);letter-spacing:.6px}
+.rg-line{stroke:var(--border-2);stroke-width:1;fill:none}
+.rg-txt{font-size:8.5px;letter-spacing:1.4px;fill:var(--muted);font-family:var(--font);font-weight:600}
+/* ---------- right: detail + body ---------- */
+.detail .empty{color:var(--muted);font-size:12.5px;line-height:1.6;margin:0}
+.d-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.d-id{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--nerve);letter-spacing:1px;min-width:66px;
+  text-align:center;padding:7px 8px;border-radius:12px;background:var(--accent-tint);border:1px solid var(--border-2)}
+.d-id.text{font-size:13px;letter-spacing:.2px;font-family:var(--font);min-width:56px;color:var(--accent)}
+.d-head h3{margin:0;font-size:13px;font-weight:600;color:var(--text-2)}
+.badge{display:inline-block;margin-top:5px;font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--accent);
+  border:1px solid var(--border-2);border-radius:999px;padding:2px 8px;background:var(--panel-3)}
+.d-block{margin-bottom:12px}
+.d-block:last-child{margin-bottom:0}
+.d-block h4{margin:0 0 5px;font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.d-block p{margin:0;font-size:12.5px;color:var(--text-2);line-height:1.55}
+.d-block ul{margin:0;padding-left:16px;font-size:12.5px;color:var(--text-2)}
+.d-block li{margin-bottom:3px}
+.d-note{font-size:11.5px;color:var(--muted);border-left:2px solid var(--border-2);padding-left:9px;line-height:1.5}
+.body-host{display:flex;justify-content:center}
+svg.body-svg{width:100%;max-width:420px;height:auto;display:block}
+.body-shape{fill:var(--body-fill);stroke:var(--body-stroke);stroke-width:1.2}
+.zone{fill:var(--accent);fill-opacity:.07;stroke:var(--border-2);stroke-width:.6;cursor:pointer;transition:fill-opacity .15s}
+.zone:hover{fill-opacity:.32}
+.zone.active{fill:var(--nerve);fill-opacity:.62;stroke:var(--nerve);stroke-width:.9;filter:drop-shadow(0 0 3px var(--nerve-glow))}
+.bodywrap.has-active .zone:not(.active){fill-opacity:.02}
+.view-label{font-size:9.5px;letter-spacing:2.4px;fill:var(--muted);font-weight:700}
+/* ---------- footer ---------- */
+.disclaimer{max-width:1100px;margin:8px auto 26px;padding:12px 18px;border-top:1px solid var(--border);
+  font-size:11px;line-height:1.6;color:var(--muted)}
+.disclaimer strong{color:var(--text-2)}
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .app{grid-template-columns:1fr;max-width:860px}
+  .center{order:1}.right{order:2}.left{order:3}
+  .left,.right{position:static;max-height:none;overflow:visible;padding-right:0}
+  svg.spine{height:min(72vh,780px);width:auto;max-width:100%}
+}
+@media (max-width:640px){
+  .topbar{padding:8px 12px;gap:10px}
+  .brand .sub{display:none}
+  .app{padding:12px 12px 4px;gap:12px}
+  .search-wrap{order:5;flex-basis:100%;max-width:none}
+  .filters{order:6;flex-basis:100%;overflow-x:auto;padding-bottom:2px}
+  svg.spine{height:min(66vh,640px)}
+  .disclaimer{padding:10px 14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .seg.active .nerve,.seg.active .tip,.seg.active .ganglion{animation:none}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#0f1725" stroke="#27374f"/>
+      <path d="M17 6c-2.6 2.2-3.9 4.1-3.9 5.9 0 1.7 1.3 2.6 2.4 3.5 1 .8 1.5 1.5 1.5 2.4 0 1.1-1.3 1.8-1.3 3 0 1.2 1.4 2.3 1.4 3.1 0 .8-.7 1.5-.7 2.3" fill="none" stroke="#ffd166" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="18.6" cy="6.4" r="2.1" fill="#ffd166"/>
+    </svg>
+    <div>
+      <h1>Гръбначен стълб</h1>
+      <p class="sub">Инервация · Дерматоми · Радикулопатия</p>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <svg class="search-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.6" cy="6.6" r="4.6"/><path d="M10.2 10.2 14 14"/></svg>
+    <input id="search" type="search" placeholder="Търси: L5, черен дроб, мигрена, палец…" autocomplete="off" spellcheck="false" aria-label="Търсене в картата">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="filters" id="filters" aria-label="Филтри по отдел"></nav>
+  <button id="themeBtn" class="icon-btn" type="button" title="Светла / тъмна тема" aria-label="Смени тема">☾</button>
+</header>
+<main class="app">
+  <aside class="col left">
+    <section class="panel">
+      <h2>Органи и структури <span class="hint">посочи за връзка</span></h2>
+      <div id="organList" class="organ-list"></div>
+    </section>
+    <section class="panel">
+      <h2>Чести симптоми</h2>
+      <div id="symptomList" class="chips"></div>
+    </section>
+    <section class="panel">
+      <h2>Легенда</h2>
+      <div class="legend">
+        <div class="row"><span class="sw" style="background:var(--bone-1)"></span> Тяло на прешлена</div>
+        <div class="row"><span class="sw" style="background:var(--disc-1)"></span> Междупрешленен диск</div>
+        <div class="row"><span class="sw nerve" style="background:var(--nerve)"></span> Гръбначномозъчно коренче</div>
+        <div class="row"><span class="sw" style="background:var(--cord)"></span> Гръбначен мозък / cauda equina</div>
+        <div class="row"><span class="sw" style="background:var(--accent)"></span> Дерматомна зона</div>
+        <div class="row">Клик = заключва · Esc = изчиства</div>
+      </div>
+    </section>
+  </aside>
+  <section class="col center">
+    <div class="panel spine-card">
+      <div class="spine-host" id="spineHost"></div>
+    </div>
+  </section>
+  <aside class="col right">
+    <section class="panel detail" id="detailPanel" aria-live="polite"></section>
+    <section class="panel">
+      <h2>Дерматоми <span class="hint">клик върху зона</span></h2>
+      <div class="body-host" id="bodyHost"></div>
+    </section>
+  </aside>
+</main>
+<footer class="disclaimer">
+  <p><strong>Медицински дисклеймър.</strong> Картата е с образователна и информативна цел и обобщава класически анатомични схеми и описания на радикулопатия. Тя не е диагностичен инструмент и не замества лекарски преглед, образно изследване (МРТ/КТ) или персонална консултация — отделните случаи се различават. При изтръпване, слабост, силна болка или нарушения на тазовата функция се обръщайте към лекар, а при бързо настъпваща слабост в краката или загуба на контрол над урината и фекалиите — незабавно към спешен център (възможен кауда синдром).</p>
+</footer>
+<script>
+/* =========================================================================
+   MEDICAL DATA — one object per vertebra (C1 .. Co), Bulgarian UI text.
+   Fields: id, name, latinName, region, innervatedOrgans (organ ids),
+   numbnessPattern, dermatomeZones (zone ids), motorWeakness, commonSymptoms
+   ========================================================================= */
+const SEGMENTS = [
+{
+  id:'C1', name:'C1', latinName:'Atlas (Vertebra cervicalis I)', region:'cervical',
+  innervatedOrgans:['head','neck'],
+  numbnessPattern:'Няма собствен дерматом — C1 не излиза като самостоятелен спинален нерв. При компресия или нестабилност на атланта: тежест и болка в тила, болка при завъртане на главата, световъртеж и шум в ушите (дразнене на вертебралната артерия и на C2 коренчето).',
+  dermatomeZones:[],
+  motorWeakness:'Не участва в двигателната инервация на крайниците; при нестабилност — слабост на дълбоките шийни флексори и усещане за нестабилност на главата.',
+  commonSymptoms:['Болка в тила и горната част на врата','Ограничено завъртане на главата','Световъртеж, шум в ушите','Напрежение в подтилната мускулатура']
+},
+{
+  id:'C2', name:'C2', latinName:'Axis (Vertebra cervicalis II)', region:'cervical',
+  innervatedOrgans:['head','neck'],
+  numbnessPattern:'Тил и задната част на главата — болка, която се усилва при завъртане и навеждане; класическа цервикокраниалгия по хода на n. occipitalis major.',
+  dermatomeZones:['head-back'],
+  motorWeakness:'Без значима слабост в крайниците; болка и ограничение при ротация на шията.',
+  commonSymptoms:['Тилно главоболие, мигрена','Цервикокраниалгия','Изтръпване на скалпа в тилната област','Световъртеж при завъртане на главата']
+},
+{
+  id:'C3', name:'C3', latinName:'Vertebra cervicalis III', region:'cervical',
+  innervatedOrgans:['head','neck','diaphragm','thyroid'],
+  numbnessPattern:'Средна част на врата — предна и странична, разпределение тип „яка“; възможно изтръпване зад ухото и по долната челюст (граница с тригеминалните зони).',
+  dermatomeZones:['neck-front','neck-back'],
+  motorWeakness:'Лека слабост на шийната флексия; при съпътстваща компресия на C3–C5 — задух при усилие (n. phrenicus).',
+  commonSymptoms:['Болка в средата на врата','Напрежение в трапеца и шийните мускули','Хълцане и затруднено дишане в легнало положение']
+},
+{
+  id:'C4', name:'C4', latinName:'Vertebra cervicalis IV', region:'cervical',
+  innervatedOrgans:['diaphragm','thyroid','brachial'],
+  numbnessPattern:'Рамо — над раменната става и по горния ръб на трапеца (разпределение тип „пелерина“).',
+  dermatomeZones:['shoulder-front','shoulder-back'],
+  motorWeakness:'Отслабване на повдигането на рамото (m. trapezius); дихателна слабост при засягане на C3–C5.',
+  commonSymptoms:['Болка в рамото','Изтръпване по гърба на рамото','Затруднено дишане при усилие','Хълцане при дразнене на n. phrenicus']
+},
+{
+  id:'C5', name:'C5', latinName:'Vertebra cervicalis V', region:'cervical',
+  innervatedOrgans:['brachial','diaphragm','thyroid'],
+  numbnessPattern:'Външна (латерална) страна на мишницата до лакътя; болката слиза по външния ръб на рамото.',
+  dermatomeZones:['outer-arm'],
+  motorWeakness:'Отслабване на абдукцията на рамото (m. deltoideus) и на флексията в лакътя (m. biceps) — трудно повдигане на ръката настрани.',
+  commonSymptoms:['Болка по външната мишница','Трудно вдигане на ръката настрани','Отпаднал бицепсов рефлекс','Изтръпване над лакътя']
+},
+{
+  id:'C6', name:'C6', latinName:'Vertebra cervicalis VI', region:'cervical',
+  innervatedOrgans:['brachial'],
+  numbnessPattern:'Предмишница по радиалната (палечна) страна, палец и показалец — болката слиза по ръката до палеца.',
+  dermatomeZones:['forearm-thumb'],
+  motorWeakness:'Отслабване на флексията на китката и на палеца — трудно хващане и стискане с палец и показалец.',
+  commonSymptoms:['Изтръпване в палеца и показалеца','Болка по предмишницата','Намален рефлекс на m. brachioradialis','Изтръпване при работа с мишка']
+},
+{
+  id:'C7', name:'C7', latinName:'Vertebra cervicalis VII', region:'cervical',
+  innervatedOrgans:['brachial'],
+  numbnessPattern:'Среден пръст (понякога и съседните), задната част на ръката и средната част на предмишницата.',
+  dermatomeZones:['middle-finger'],
+  motorWeakness:'Отслабване на екстензията в лакътя (m. triceps) и на екстензията на пръстите — трудно отваряне на ръката.',
+  commonSymptoms:['Изтръпване в средния пръст','Болка по задната част на ръката','Намален трицепсов рефлекс','Слабост при отваряне на пръстите']
+},
+{
+  id:'T1', name:'T1', latinName:'Vertebra thoracica I', region:'thoracic',
+  innervatedOrgans:['brachial','eye','heart','lungs'],
+  numbnessPattern:'Вътрешна (медиална) страна на мишницата и лакътя, аксилата. Тук излиза и корен C8 (между C7 и T1): малък пръст и вътрешна предмишница.',
+  dermatomeZones:['inner-arm','inner-forearm','little-finger'],
+  motorWeakness:'Отслабване на разтварянето на пръстите (mm. interossei) и на дребната моторика на ръката.',
+  commonSymptoms:['Болка по вътрешната мишница','Изтръпване до лакътя','Изтръпване на малкия пръст (корен C8, ниво C7–T1)','Птоза на клепача при дразнене на симпатикуса (C8–T2)']
+},
+{
+  id:'T2', name:'T2', latinName:'Vertebra thoracica II', region:'thoracic',
+  innervatedOrgans:['heart','lungs','esophagus','eye'],
+  numbnessPattern:'Горна част на гръдния кош, аксилата и горната междулопатъчна област.',
+  dermatomeZones:['chest-upper','back-upper'],
+  motorWeakness:'Без значим двигателен дефицит в крайниците; лека слабост на междуребрените мускули.',
+  commonSymptoms:['Болка около лопатката','Изтръпване по горния гръден кош','Болка в аксилата']
+},
+{
+  id:'T3', name:'T3', latinName:'Vertebra thoracica III', region:'thoracic',
+  innervatedOrgans:['heart','lungs','esophagus'],
+  numbnessPattern:'Хоризонтална ивица по гръдния кош на ниво трето междуребрие — предна гръдна стена и горна лопаткова област.',
+  dermatomeZones:['chest-upper','back-upper'],
+  motorWeakness:'Лека слабост на междуребрените мускули; без слабост в крайниците.',
+  commonSymptoms:['Интеркостална болка по гръдния кош','Изтръпване в ивица','Дискомфорт при дълбоко вдишване']
+},
+{
+  id:'T4', name:'T4', latinName:'Vertebra thoracica IV', region:'thoracic',
+  innervatedOrgans:['heart','lungs','esophagus'],
+  numbnessPattern:'Хоризонтална ивица на нивото на зърната — предна гръдна стена; класически ориентир за T4 дерматом.',
+  dermatomeZones:['chest-nipple','back-upper'],
+  motorWeakness:'Без двигателен дефицит в крайниците.',
+  commonSymptoms:['Болка в гърдите (T4 дерматом)','Изтръпване на нивото на зърната','Усещане за „колан“ около гръдния кош']
+},
+{
+  id:'T5', name:'T5', latinName:'Vertebra thoracica V', region:'thoracic',
+  innervatedOrgans:['esophagus','stomach','liver'],
+  numbnessPattern:'Ниво под зърната — долна част на гръдния кош по предната стена.',
+  dermatomeZones:['chest-lower','back-mid'],
+  motorWeakness:'Лека слабост на горната част на коремната стена.',
+  commonSymptoms:['Болка под гръдния кош','Изтръпване в горната част на корема','Референтен киселинен дискомфорт']
+},
+{
+  id:'T6', name:'T6', latinName:'Vertebra thoracica VI', region:'thoracic',
+  innervatedOrgans:['stomach','liver','pancreas','spleen'],
+  numbnessPattern:'Ниво на мечовидния израстък (xiphoid) — долният ръб на гръдния кош по средата.',
+  dermatomeZones:['chest-lower','back-mid'],
+  motorWeakness:'Лека слабост на горната част на правия коремен мускул.',
+  commonSymptoms:['Болка в епигастриума','Изтръпване по долния ръб на ребрата','Референтни гастритни оплаквания']
+},
+{
+  id:'T7', name:'T7', latinName:'Vertebra thoracica VII', region:'thoracic',
+  innervatedOrgans:['stomach','liver','pancreas','spleen'],
+  numbnessPattern:'Ниво на долния ръб на ребрата — горна част на предната коремна стена.',
+  dermatomeZones:['chest-lower','back-mid'],
+  motorWeakness:'Слабост на коремната стена при натоварване.',
+  commonSymptoms:['Болка в горната част на корема','Изтръпване под ребрата','Храносмилателен дискомфорт']
+},
+{
+  id:'T8', name:'T8', latinName:'Vertebra thoracica VIII', region:'thoracic',
+  innervatedOrgans:['liver','pancreas','spleen'],
+  numbnessPattern:'Горна част на корема, над пъпа — ивица на ниво T8.',
+  dermatomeZones:['abdomen-upper','back-mid'],
+  motorWeakness:'Лека слабост на коремната стена.',
+  commonSymptoms:['Болка в горната част на корема','Изтръпване над пъпа','Референтна болка от жлъчния мехур']
+},
+{
+  id:'T9', name:'T9', latinName:'Vertebra thoracica IX', region:'thoracic',
+  innervatedOrgans:['liver','pancreas','spleen','smallIntestine'],
+  numbnessPattern:'Корем на ниво над пъпа — ивица между T8 и T10.',
+  dermatomeZones:['abdomen-upper','back-lower'],
+  motorWeakness:'Лека слабост на коремната стена.',
+  commonSymptoms:['Болка около пъпа','Изтръпване на ивица в корема','Храносмилателни оплаквания']
+},
+{
+  id:'T10', name:'T10', latinName:'Vertebra thoracica X', region:'thoracic',
+  innervatedOrgans:['smallIntestine','kidneys','adrenals','uterus'],
+  numbnessPattern:'Ниво на пъпа — хоризонтална ивица през средата на корема.',
+  dermatomeZones:['abdomen-umbilicus','back-lower'],
+  motorWeakness:'Лека слабост на долната част на коремната стена.',
+  commonSymptoms:['Болка около пъпа','Изтръпване от пъпа към гърба','Бъбречна и чревна референтна болка']
+},
+{
+  id:'T11', name:'T11', latinName:'Vertebra thoracica XI', region:'thoracic',
+  innervatedOrgans:['colon','smallIntestine','kidneys','adrenals','uterus'],
+  numbnessPattern:'Долна част на корема, над ингвиналната гънка.',
+  dermatomeZones:['abdomen-lower','back-lower'],
+  motorWeakness:'Слабост на долната коремна стена.',
+  commonSymptoms:['Болка в долната част на корема','Изтръпване над слабините','Чревни спазми']
+},
+{
+  id:'T12', name:'T12', latinName:'Vertebra thoracica XII', region:'thoracic',
+  innervatedOrgans:['colon','kidneys','adrenals','uterus','lowBack'],
+  numbnessPattern:'Над пубиса и по ингвиналната гънка (граница T12–L1) — най-долният край на предната коремна стена.',
+  dermatomeZones:['groin','back-lower'],
+  motorWeakness:'Слабост на коремната стена; при съпътстваща L1 лезия — затруднено изкачване по стълби.',
+  commonSymptoms:['Болка над слабините','Изтръпване в долната част на корема','Поясна болка, усилваща се при изправяне']
+},
+{
+  id:'L1', name:'L1', latinName:'Vertebra lumbalis I', region:'lumbar',
+  innervatedOrgans:['colon','kidneys','bladder','uterus','lowBack'],
+  numbnessPattern:'Ингвиналната (слабинната) област и горната част на бедрото отпред.',
+  dermatomeZones:['groin'],
+  motorWeakness:'Слаба флексия на бедрото (m. iliopsoas) — леко затруднено вдигане на крака.',
+  commonSymptoms:['Болка в слабините','Изтръпване по горната част на бедрото','Учестено уриниране (начално дразнене)']
+},
+{
+  id:'L2', name:'L2', latinName:'Vertebra lumbalis II', region:'lumbar',
+  innervatedOrgans:['bladder','legs','lowBack','colon'],
+  numbnessPattern:'Предната и външната част на бедрото, горната му половина.',
+  dermatomeZones:['front-thigh-upper'],
+  motorWeakness:'Отслабване на флексията на бедрото (m. iliopsoas) — трудно вдигане на крака от легнало положение.',
+  commonSymptoms:['Болка по предното бедро','Изтръпване в горната част на бедрото','Слабост при вдигане на крака']
+},
+{
+  id:'L3', name:'L3', latinName:'Vertebra lumbalis III', region:'lumbar',
+  innervatedOrgans:['legs','lowBack'],
+  numbnessPattern:'Предното бедро до коляното и вътрешната страна на коляното.',
+  dermatomeZones:['front-thigh-lower'],
+  motorWeakness:'Отслабване на изправянето на коляното (m. quadriceps) — трудно изкачване по стълби, „подкосяване“ на коляното.',
+  commonSymptoms:['Болка в коляното и предното бедро','Намален пателарен рефлекс','Слабост при изправяне на коляното']
+},
+{
+  id:'L4', name:'L4', latinName:'Vertebra lumbalis IV', region:'lumbar',
+  innervatedOrgans:['legs','lowBack'],
+  numbnessPattern:'Вътрешният прасец, вътрешният глезен и вътрешният ръб на стъпалото.',
+  dermatomeZones:['inner-shin'],
+  motorWeakness:'Отслабване на дорзифлексията (m. tibialis anterior) — трудно повдигане на ходилото (степаж).',
+  commonSymptoms:['Изтръпване по вътрешния прасец','Болка от кръста към коляното','Намален пателарен рефлекс','Трудно повдигане на ходилото']
+},
+{
+  id:'L5', name:'L5', latinName:'Vertebra lumbalis V', region:'lumbar',
+  innervatedOrgans:['legs','lowBack'],
+  numbnessPattern:'Външният прасец, горната част (сводът) на ходилото и големият пръст.',
+  dermatomeZones:['outer-shin','foot-top'],
+  motorWeakness:'Отслабване на екстензията на големия пръст (m. extensor hallucis longus) и на ходилото — трудно повдигане на големия пръст.',
+  commonSymptoms:['Изтръпване в големия пръст и свода на ходилото','Болка по външния прасец','Трудно повдигане на ходилото („провиснало стъпало“)','Болка при дълго стоене']
+},
+{
+  id:'S1', name:'S1', latinName:'Vertebra sacralis I (os sacrum)', region:'sacral',
+  innervatedOrgans:['legs'],
+  numbnessPattern:'Задната част на бедрото и прасеца, петата и външният ръб на стъпалото — типичният ишиас.',
+  dermatomeZones:['back-thigh','back-calf','heel'],
+  motorWeakness:'Отслабване на плантарната флексия (m. gastrocnemius, m. soleus) — трудно оттласкване на пръсти и ходене на пръсти.',
+  commonSymptoms:['Ишиас — болка от седалището до петата','Изтръпване по задната част на крака','Намален ахилесов рефлекс','Трудно ходене на пръсти']
+},
+{
+  id:'S2', name:'S2', latinName:'Vertebra sacralis II (os sacrum)', region:'sacral',
+  innervatedOrgans:['bladder','rectum','pelvicFloor','prostate','uterus','legs'],
+  numbnessPattern:'Задната част на бедрото (централно) и седалището, задната част на прасеца.',
+  dermatomeZones:['back-thigh','buttock'],
+  motorWeakness:'Лека слабост в плантарната флексия и в мускулите на тазовото дъно.',
+  commonSymptoms:['Болка в седалището','Изтръпване по задната част на бедрото','Нарушено уриниране (при кауда синдром)']
+},
+{
+  id:'S3', name:'S3', latinName:'Vertebra sacralis III (os sacrum)', region:'sacral',
+  innervatedOrgans:['bladder','rectum','pelvicFloor','prostate','uterus'],
+  numbnessPattern:'Седалищна област, тазово дъно и седловидната зона (S3–S5) — изтръпване при седене.',
+  dermatomeZones:['saddle','buttock'],
+  motorWeakness:'Слабост на тазовото дъно; възможно задържане или изпускане на урина и фекалии.',
+  commonSymptoms:['Изтръпване в седловидната зона','Сексуална дисфункция','Задържане или изпускане на урина','Болка в седалището']
+},
+{
+  id:'S4', name:'S4', latinName:'Vertebra sacralis IV (os sacrum)', region:'sacral',
+  innervatedOrgans:['bladder','rectum','pelvicFloor','prostate'],
+  numbnessPattern:'Перианална област и вътрешността на седалището.',
+  dermatomeZones:['saddle'],
+  motorWeakness:'Слабост на тазовото дъно и на външния анален сфинктер.',
+  commonSymptoms:['Изтръпване около ануса','Инконтиненция на урина','Намален анален рефлекс']
+},
+{
+  id:'S5', name:'S5', latinName:'Vertebra sacralis V (os sacrum)', region:'sacral',
+  innervatedOrgans:['rectum','pelvicFloor'],
+  numbnessPattern:'Кокцигеална и перианална област — точно над опашната кост.',
+  dermatomeZones:['saddle','coccyx'],
+  motorWeakness:'Минимална — лека слабост на тазовото дъно.',
+  commonSymptoms:['Изтръпване около опашната кост','Болка при сядане','Дискомфорт в перианалната област']
+},
+{
+  id:'Co', name:'Co', latinName:'Os coccygis (Vertebrae coccygeae I–IV)', region:'sacral',
+  innervatedOrgans:['pelvicFloor'],
+  numbnessPattern:'Опашна кост и перианална област — кокцигеална болка, усилваща се при сядане.',
+  dermatomeZones:['coccyx'],
+  motorWeakness:'Обикновено без двигателен дефицит.',
+  commonSymptoms:['Кокцигодиния — болка при сядане','Изтръпване в областта на опашната кост','Болка при изправяне от седнало положение']
+}
+];
+/* Regions: label + segment range used by the filter buttons and detail panel */
+const REGIONS = {
+  cervical:{label:'Шиен отдел', short:'Шиен (C1–C7)', range:'C1–C7'},
+  thoracic:{label:'Гръден отдел', short:'Гръден (T1–T12)', range:'T1–T12'},
+  lumbar:{label:'Поясен отдел', short:'Поясен (L1–L5)', range:'L1–L5'},
+  sacral:{label:'Кръстцов и опашен отдел', short:'Кръстцов (S1–Co)', range:'S1–Co'}
+};
+
+/* Organ metadata. `abbr` is the 2-letter badge in the left list.
+   The organ -> segments relation is derived from SEGMENTS[].innervatedOrgans. */
+const ORGAN_META = {
+  head:{name:'Глава и тил', abbr:'ГЛ', hint:'Горни шийни коренчета и вертебралната артерия — източник на тилно главоболие и световъртеж.'},
+  neck:{name:'Шийна мускулатура и връзки', abbr:'ШМ', hint:'Дълбоки и повърхностни шийни мускули; болката често е миофасциална.'},
+  diaphragm:{name:'Диафрагма (n. phrenicus)', abbr:'ДФ', hint:'Диафрагмалният нерв излиза от C3–C5 — затова шийна травма може да затрудни дишането.'},
+  thyroid:{name:'Щитовидна жлеза', abbr:'ЩЖ', hint:'Симпатикова инервация от C3–C5 (шийни ганглии) — влияе на сърдечната честота и метаболизма.'},
+  brachial:{name:'Рамо и ръка (плексус брахиалис)', abbr:'РР', hint:'Плексус брахиалис: C5–T1. Посоката на изтръпването по ръката сочи кой корен е засегнат.'},
+  eye:{name:'Око и клепач (симпатикус)', abbr:'ОК', hint:'Симпатиковите влакна от C8–T2 стигат до зеницата и горния клепач (синдром на Horner при лезия).'},
+  heart:{name:'Сърце', abbr:'СР', hint:'Сърдечните симпатикови влакна излизат от T1–T4; затова гръдна болка може да имитира сърдечна.'},
+  lungs:{name:'Бели дробове и бронхи', abbr:'БД', hint:'Бронхиална инервация от T1–T4 (симпатикус) и n. vagus.'},
+  esophagus:{name:'Хранопровод', abbr:'ХР', hint:'T2–T5 — болката се усеща зад гръдната кост.'},
+  stomach:{name:'Стомах', abbr:'СТ', hint:'T5–T9 — епигастриум; гастритната болка е референтна от тези сегменти.'},
+  liver:{name:'Черен дроб и жлъчен мехур', abbr:'ЧД', hint:'T5–T9 (жлъчката T7–T9) — болката се проектира под дясното ребро и в дясната лопатка.'},
+  pancreas:{name:'Панкреас', abbr:'ПН', hint:'T6–T10 — болката се усеща като пояс през епигастриума към гърба.'},
+  spleen:{name:'Слезка', abbr:'СЛ', hint:'T6–T9 — рядко изолиран източник, но участва в референтна болка под лявото ребро.'},
+  adrenals:{name:'Надбъбречни жлези', abbr:'НБ', hint:'T10–L1 — симпатикова инервация и отговор на стрес.'},
+  kidneys:{name:'Бъбреци', abbr:'БЪ', hint:'T10–L1 — болката се проектира в ребрено-поясната област и напред към пъпа.'},
+  smallIntestine:{name:'Тънко черво', abbr:'ТЧ', hint:'T9–T11 — периумбиликална болка.'},
+  colon:{name:'Дебело черво', abbr:'ДЧ', hint:'T11–L2 — долната част на корема и слабините.'},
+  bladder:{name:'Пикочен мехур', abbr:'ПМ', hint:'L1–L2 (симпатикус) и S2–S4 (парасимпатикус) — контрол на урината.'},
+  uterus:{name:'Матка и яйчници', abbr:'МЯ', hint:'T10–L1 и S2–S4 — болката се отразява в долната част на корема и кръста.'},
+  prostate:{name:'Простата', abbr:'ПР', hint:'S2–S4 — инервация през тазовия спланхников нерв.'},
+  rectum:{name:'Ректум и анус', abbr:'РК', hint:'S2–S5 — контрол на дефекацията и аналния сфинктер.'},
+  legs:{name:'Крака (движение и сетивност)', abbr:'КР', hint:'L2–S2: от предното бедро (L2) до петата (S1).'},
+  lowBack:{name:'Поясна мускулатура', abbr:'ПО', hint:'T12–L5 — най-натоварената част на стълба; източник на лумбаго.'},
+  pelvicFloor:{name:'Тазово дъно', abbr:'ТД', hint:'S2–S5 — седловидната зона; при кауда синдром контролът се губи.'}
+};
+
+/* Colloquial synonyms — searched as extra keywords (regions, zones) */
+const REGION_SYN = {
+  cervical:'врат шия шиен',
+  thoracic:'гръб гръден ребра междуребрие',
+  lumbar:'кръст пояс поясен лумбален',
+  sacral:'кръстец кръстцов опашка седалище'
+};
+const ZONE_SYN = {
+  'head-back':'тил глава тилна',
+  'head-front':'лице тригеминус',
+  'neck-front':'врат шия предна',
+  'neck-back':'врат шия задна тил',
+  'shoulder-front':'рамо раменна',
+  'shoulder-back':'рамо трапец',
+  'outer-arm':'мишница външна рамо',
+  'inner-arm':'мишница вътрешна лакът',
+  'inner-forearm':'предмишница вътрешна',
+  'forearm-thumb':'палец ръка длан предмишница',
+  'middle-finger':'среден пръст',
+  'little-finger':'кутре кутрето малък пръст улнарен',
+  'chest-upper':'гръден кош аксила',
+  'chest-nipple':'зърна гърди гръден кош',
+  'chest-lower':'ребра гръден кош мечовиден',
+  'abdomen-upper':'корем горна част',
+  'abdomen-umbilicus':'пъп корем',
+  'abdomen-lower':'корем долна част',
+  'groin':'слабини ингвинална',
+  'front-thigh-upper':'бедро предно',
+  'front-thigh-lower':'бедро коляно предно',
+  'inner-shin':'прасец вътрешен глезен',
+  'outer-shin':'прасец външен',
+  'foot-top':'палец на крака голям пръст стъпало ходило',
+  'back-upper':'лопатка гръб междулопатъчна',
+  'back-mid':'гръб средна',
+  'back-lower':'кръст пояс гръб долна',
+  'buttock':'седалище задник',
+  'back-thigh':'бедро задно',
+  'back-calf':'прасец задно',
+  'heel':'пета пети ахилес',
+  'saddle':'седловидна тазово дъно перинеум',
+  'coccyx':'опашка опашна кокцикс'
+};
+
+/* Symptom shortcuts: each one maps to a set of segments */
+const SYMPTOMS = [
+  {id:'migraine', name:'Мигрена / тилно главоболие', segments:['C1','C2','C3']},
+  {id:'cervicalgia', name:'Цервикалгия (болка във врата)', segments:['C4','C5','C6','C7']},
+  {id:'brachialgia', name:'Болка и изтръпване по ръката', segments:['C5','C6','C7','T1']},
+  {id:'thumb', name:'Изтръпване на палеца', segments:['C6']},
+  {id:'littlefinger', name:'Изтръпване на малкия пръст (корен C8)', segments:['T1']},
+  {id:'shoulder', name:'Болка в рамото', segments:['C4','C5']},
+  {id:'intercostal', name:'Междуребрена невралгия', segments:['T3','T4','T5','T6','T7','T8','T9','T10','T11']},
+  {id:'lumbago', name:'Лумбаго (болка в кръста)', segments:['T12','L1','L4','L5']},
+  {id:'sciatica', name:'Ишиас', segments:['L4','L5','S1']},
+  {id:'footdrop', name:'Провиснало стъпало (степаж)', segments:['L4','L5']},
+  {id:'saddle', name:'Седловидно изтръпване (кауда синдром)', segments:['S3','S4','S5']},
+  {id:'coccygodynia', name:'Кокцигодиния', segments:['S5','Co']}
+];
+/* =========================================================================
+   DERMATOME ZONES — front view. Shapes are in local body coordinates
+   (x 0..200, y 0..450); the back view reuses them via translate(200,0).
+   Draw order matters: later shapes sit on top (smaller zones last).
+   ========================================================================= */
+const ZONES_FRONT = [
+{id:'head-front', label:'Лице', segments:[],
+ note:'Лицето се инервира от тригеминалния нерв (n. trigeminus, V1–V3), а не от гръбначен корен. Затова изтръпване по лицето не е радикулопатия — то насочва към тригеминална невралгия или централна причина. Границата с шийните дерматоми (C2–C3) минава по долната челюст и зад ухото.',
+ shapes:[{t:'ellipse',cx:100,cy:44,rx:26,ry:32}]},
+{id:'neck-front', label:'Предна част на врата', segments:['C3'],
+ shapes:[{t:'rect',x:84,y:64,w:32,h:34,rx:8}]},
+{id:'chest-upper', label:'Горна част на гръдния кош (аксила)', segments:['T2','T3'],
+ shapes:[{t:'rect',x:58,y:98,w:84,h:24}]},
+{id:'chest-nipple', label:'Гръден кош (ниво на зърната)', segments:['T4'],
+ shapes:[{t:'rect',x:58,y:122,w:84,h:30}]},
+{id:'chest-lower', label:'Долна част на гръдния кош (мечовиден израстък)', segments:['T5','T6','T7'],
+ shapes:[{t:'rect',x:58,y:152,w:84,h:28}]},
+{id:'abdomen-upper', label:'Горна част на корема', segments:['T8','T9'],
+ shapes:[{t:'rect',x:58,y:180,w:84,h:26}]},
+{id:'abdomen-umbilicus', label:'Пъп', segments:['T10'],
+ shapes:[{t:'rect',x:58,y:206,w:84,h:22}]},
+{id:'abdomen-lower', label:'Долна част на корема', segments:['T11'],
+ shapes:[{t:'rect',x:60,y:228,w:80,h:18}]},
+{id:'groin', label:'Ингвинална област (слабини)', segments:['T12','L1'],
+ shapes:[{t:'rect',x:62,y:246,w:76,h:20}]},
+{id:'front-thigh-upper', label:'Предно бедро (горна част)', segments:['L2'],
+ shapes:[{t:'rect',x:62,y:266,w:76,h:32}]},
+{id:'front-thigh-lower', label:'Предно бедро (долна част) и коляно', segments:['L3'],
+ shapes:[{t:'rect',x:62,y:298,w:76,h:40}]},
+{id:'inner-shin', label:'Вътрешен прасец и вътрешен глезен', segments:['L4'],
+ shapes:[{t:'rect',x:83,y:340,w:12,h:64},{t:'rect',x:105,y:340,w:12,h:64}]},
+{id:'outer-shin', label:'Външен прасец', segments:['L5'],
+ shapes:[{t:'rect',x:70,y:340,w:13,h:64},{t:'rect',x:117,y:340,w:13,h:64}]},
+{id:'foot-top', label:'Свод на ходилото и голям пръст', segments:['L5'],
+ shapes:[{t:'ellipse',cx:84,cy:424,rx:17,ry:16},{t:'ellipse',cx:116,cy:424,rx:17,ry:16}]},
+{id:'outer-arm', label:'Външна мишница', segments:['C5'],
+ shapes:[{t:'rect',x:38,y:100,w:30,h:86},{t:'rect',x:132,y:100,w:30,h:86}]},
+{id:'forearm-thumb', label:'Предмишница, ръка и палец', segments:['C6'],
+ shapes:[{t:'rect',x:40,y:180,w:27,h:92},{t:'rect',x:133,y:180,w:27,h:92}]},
+{id:'inner-arm', label:'Вътрешна мишница и лакът', segments:['T1'],
+ shapes:[{t:'rect',x:57,y:112,w:12,h:62},{t:'rect',x:131,y:112,w:12,h:62}]},
+{id:'inner-forearm', label:'Вътрешна предмишница (корен C8)', segments:['T1'],
+ shapes:[{t:'rect',x:55,y:182,w:11,h:66},{t:'rect',x:134,y:182,w:11,h:66}]},
+{id:'middle-finger', label:'Среден пръст', segments:['C7'],
+ shapes:[{t:'ellipse',cx:54,cy:266,rx:8,ry:8},{t:'ellipse',cx:146,cy:266,rx:8,ry:8}]},
+{id:'little-finger', label:'Малък пръст (корен C8)', segments:['T1'],
+ shapes:[{t:'ellipse',cx:62,cy:258,rx:7,ry:9},{t:'ellipse',cx:138,cy:258,rx:7,ry:9}]},
+{id:'shoulder-front', label:'Рамо (над раменната става)', segments:['C4'],
+ shapes:[{t:'ellipse',cx:62,cy:110,rx:16,ry:18},{t:'ellipse',cx:138,cy:110,rx:16,ry:18}]}
+];
+/* DERMATOME ZONES — back view (same local coordinates as the front view) */
+const ZONES_BACK = [
+{id:'head-back', label:'Тил (задна част на главата)', segments:['C2'],
+ shapes:[{t:'ellipse',cx:100,cy:44,rx:26,ry:32}]},
+{id:'neck-back', label:'Задна част на врата', segments:['C3'],
+ shapes:[{t:'rect',x:84,y:64,w:32,h:34,rx:8}]},
+{id:'back-upper', label:'Горна междулопатъчна област', segments:['T2','T3','T4'],
+ shapes:[{t:'rect',x:56,y:100,w:88,h:44}]},
+{id:'shoulder-back', label:'Задно рамо и горен трапец', segments:['C4'],
+ shapes:[{t:'ellipse',cx:62,cy:110,rx:16,ry:18},{t:'ellipse',cx:138,cy:110,rx:16,ry:18}]},
+{id:'back-mid', label:'Средна гръбна област', segments:['T5','T6','T7','T8'],
+ shapes:[{t:'rect',x:56,y:144,w:88,h:46}]},
+{id:'back-lower', label:'Долна гръбна и поясна област', segments:['T9','T10','T11','T12'],
+ shapes:[{t:'rect',x:56,y:190,w:88,h:50}]},
+{id:'buttock', label:'Седалище', segments:['S2','S3'],
+ shapes:[{t:'ellipse',cx:80,cy:258,rx:25,ry:23},{t:'ellipse',cx:120,cy:258,rx:25,ry:23}]},
+{id:'back-thigh', label:'Задна част на бедрото', segments:['S1','S2'],
+ shapes:[{t:'rect',x:64,y:282,w:72,h:44}]},
+{id:'back-calf', label:'Задно прасе', segments:['S1'],
+ shapes:[{t:'rect',x:68,y:332,w:64,h:52}]},
+{id:'heel', label:'Пета и външен ръб на ходилото', segments:['S1'],
+ shapes:[{t:'ellipse',cx:84,cy:434,rx:17,ry:8},{t:'ellipse',cx:116,cy:434,rx:17,ry:8}]},
+{id:'coccyx', label:'Опашна кост (кокцигеална област)', segments:['S5','Co'],
+ shapes:[{t:'ellipse',cx:100,cy:246,rx:11,ry:12}]},
+{id:'saddle', label:'Седловидна зона (тазово дъно)', segments:['S3','S4','S5'],
+ shapes:[{t:'ellipse',cx:100,cy:268,rx:13,ry:18}]}
+];
+
+/* Body silhouette: the same shapes are used for the clip path and the fill */
+const BODY_SHAPES = [
+ {t:'ellipse',cx:100,cy:44,rx:25,ry:31},
+ {t:'rect',x:89,y:66,w:22,h:28,rx:9},
+ {t:'path',d:'M 64 100 C 61 145 68 195 74 240 L 126 240 C 132 195 139 145 136 100 Q 100 84 64 100 Z'},
+ {t:'ellipse',cx:64,cy:108,rx:13,ry:15},
+ {t:'ellipse',cx:136,cy:108,rx:13,ry:15},
+ {t:'rect',x:46,y:102,w:22,h:80,rx:11},
+ {t:'rect',x:132,y:102,w:22,h:80,rx:11},
+ {t:'rect',x:44,y:178,w:20,h:74,rx:10},
+ {t:'rect',x:136,y:178,w:20,h:74,rx:10},
+ {t:'ellipse',cx:54,cy:258,rx:11,ry:15},
+ {t:'ellipse',cx:146,cy:258,rx:11,ry:15},
+ {t:'ellipse',cx:100,cy:244,rx:33,ry:22},
+ {t:'rect',x:70,y:248,w:27,h:94,rx:13},
+ {t:'rect',x:103,y:248,w:27,h:94,rx:13},
+ {t:'rect',x:72,y:336,w:23,h:86,rx:11},
+ {t:'rect',x:105,y:336,w:23,h:86,rx:11},
+ {t:'ellipse',cx:84,cy:428,rx:14,ry:12},
+ {t:'ellipse',cx:116,cy:428,rx:14,ry:12}
+];
+
+const ZONES = ZONES_FRONT.concat(ZONES_BACK.map(z => Object.assign({}, z, {view:'back'})));
+ZONES_FRONT.forEach(z => { z.view = 'front'; });
+const ZONE_BY_ID = {};
+ZONES.forEach(z => { ZONE_BY_ID[z.id] = z; });
+const SEG_BY_ID = {};
+SEGMENTS.forEach(s => { SEG_BY_ID[s.id] = s; });
+
+/* Organ list derived from SEGMENTS[].innervatedOrgans (single source of truth) */
+const ORGANS = Object.keys(ORGAN_META).map(id => {
+  const segs = SEGMENTS.filter(s => s.innervatedOrgans.indexOf(id) !== -1).map(s => s.id);
+  return {id: id, name: ORGAN_META[id].name, abbr: ORGAN_META[id].abbr, hint: ORGAN_META[id].hint, segments: segs};
+});
+const ORGAN_BY_ID = {};
+ORGANS.forEach(o => { ORGAN_BY_ID[o.id] = o; });
+/* =========================================================================
+   GEOMETRY — lateral view (anterior on the right, spinous processes left).
+   Physiological S-curve: cervical lordosis, thoracic kyphosis,
+   lumbar lordosis, sacral kyphosis.
+   ========================================================================= */
+const POS = {};
+[
+  ['C1',118,62],['C2',124,84],['C3',130,106],['C4',134,128],['C5',134,150],['C6',130,172],['C7',124,194],
+  ['T1',118,220],['T2',112,246],['T3',107,272],['T4',103,298],['T5',100,324],['T6',99,350],['T7',100,376],
+  ['T8',103,402],['T9',107,428],['T10',112,454],['T11',118,480],['T12',124,506],
+  ['L1',130,534],['L2',136,564],['L3',140,594],['L4',140,624],['L5',136,654],
+  ['S1',132,686],['S2',124,708],['S3',116,728],['S4',108,746],['S5',100,762],
+  ['Co',94,782]
+].forEach(function(p){ POS[p[0]] = [p[1], p[2]]; });
+
+const SIZE = {cervical:[34,16], thoracic:[38,19], lumbar:[46,23], sacral:[40,18], coccyx:[18,14]};
+const SACRAL_W = {S1:42, S2:39, S3:35, S4:31, S5:26};
+
+function segSize(seg){
+  if (seg.region === 'sacral') return [SACRAL_W[seg.id] || 30, 18];
+  return SIZE[seg.region];
+}
+
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs){
+  const e = document.createElementNS(SVGNS, tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function shapeEl(sh, cls){
+  let e;
+  if (sh.t === 'ellipse') e = svgEl('ellipse', {cx:sh.cx, cy:sh.cy, rx:sh.rx, ry:sh.ry});
+  else if (sh.t === 'rect') e = svgEl('rect', {x:sh.x, y:sh.y, width:sh.w, height:sh.h, rx:(sh.rx || 0)});
+  else e = svgEl('path', {d:sh.d});
+  if (cls) e.setAttribute('class', cls);
+  return e;
+}
+
+/* Spinous process (posterior, pointing left) */
+function spinousD(x, y, w, h, seg){
+  const p = x - w/2;
+  if (seg.region === 'cervical') {
+    const L = (seg.id === 'C7') ? 20 : 14;
+    return 'M ' + p + ' ' + (y-5) + ' L ' + (p-L) + ' ' + (y+1) + ' L ' + (p-L+1) + ' ' + (y+6) + ' L ' + p + ' ' + (y+5) + ' Z';
+  }
+  if (seg.region === 'thoracic') {
+    const L = (seg.id === 'T1') ? 22 : 18;
+    return 'M ' + p + ' ' + (y-6) + ' L ' + (p-L) + ' ' + (y+9) + ' L ' + (p-L+3) + ' ' + (y+15) + ' L ' + p + ' ' + (y+7) + ' Z';
+  }
+  if (seg.region === 'lumbar') {
+    return 'M ' + p + ' ' + (y-8) + ' L ' + (p-19) + ' ' + (y-3) + ' L ' + (p-19) + ' ' + (y+5) + ' L ' + p + ' ' + (y+9) + ' Z';
+  }
+  if (seg.region === 'sacral') {
+    return 'M ' + p + ' ' + (y-4) + ' L ' + (p-8) + ' ' + y + ' L ' + (p-7) + ' ' + (y+5) + ' L ' + p + ' ' + (y+5) + ' Z';
+  }
+  return 'M ' + p + ' ' + (y-2) + ' L ' + (p-6) + ' ' + (y+2) + ' L ' + p + ' ' + (y+4) + ' Z';
+}
+
+/* Spinal nerve root leaving the intervertebral foramen: curve + ganglion + tip */
+function nerveGeom(x, y, w, h, region){
+  const sx = x - w/2 + 3, sy = y + h/2 - 1;
+  let len = 26, drop = 9;
+  if (region === 'thoracic') { len = 30; drop = 15; }
+  else if (region === 'lumbar') { len = 32; drop = 13; }
+  else if (region === 'sacral') { len = 20; drop = 8; }
+  else if (region === 'coccyx') { len = 14; drop = 4; }
+  const d = 'M ' + sx + ' ' + sy +
+    ' C ' + (sx - len*0.4) + ' ' + (sy + drop*0.25) +
+    ', ' + (sx - len*0.75) + ' ' + (sy + drop*0.6) +
+    ', ' + (sx - len) + ' ' + (sy + drop);
+  return {d: d, tx: sx - len, ty: sy + drop, gx: sx - 3, gy: sy + 1};
+}
+/* =========================================================================
+   SPINE BUILDER — lateral view SVG, one <g class="seg"> per vertebra
+   ========================================================================= */
+function buildSpine(){
+  const svg = svgEl('svg', {
+    viewBox:'36 34 220 792', class:'spine', role:'img',
+    'aria-label':'Анатомична карта на гръбначния стълб — страничен изглед'
+  });
+  svg.innerHTML =
+    '<defs>' +
+      '<linearGradient id="boneGrad" x1="0" y1="0" x2="0.25" y2="1">' +
+        '<stop offset="0" stop-color="var(--bone-1)"/><stop offset="1" stop-color="var(--bone-2)"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="discGrad" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="var(--disc-1)"/><stop offset="1" stop-color="var(--disc-2)"/>' +
+      '</linearGradient>' +
+    '</defs>';
+
+  /* --- medulla spinalis + cauda equina (posterior to the vertebral bodies) --- */
+  const gCord = svgEl('g');
+  const cordIds = SEGMENTS.filter(s => s.region !== 'sacral').map(s => s.id);
+  const cordPts = cordIds.map(function(id){
+    const p = POS[id], w = segSize(SEG_BY_ID[id])[0];
+    return (p[0] - w/2 - 8).toFixed(1) + ' ' + p[1];
+  });
+  gCord.appendChild(svgEl('path', {class:'cord', d:'M ' + cordPts.join(' L ')}));
+  [-3.2, 0, 3.2].forEach(function(off){
+    const pts = ['L1','L2','L3','L4','L5','S1','S2','S3'].map(function(id){
+      const p = POS[id], w = segSize(SEG_BY_ID[id])[0];
+      return (p[0] - w/2 - 8 + off).toFixed(1) + ' ' + p[1];
+    });
+    gCord.appendChild(svgEl('path', {class:'cord fine', d:'M ' + pts.join(' L ')}));
+  });
+  const note = svgEl('text', {class:'cord-note', x:44, y:766, transform:'rotate(-90 44 766)'});
+  note.textContent = 'CAUDA EQUINA';
+  gCord.appendChild(note);
+  svg.appendChild(gCord);
+
+  /* --- vertebrae --- */
+  const gSegs = svgEl('g');
+  SEGMENTS.forEach(function(seg, i){
+    const p = POS[seg.id], x = p[0], y = p[1];
+    const wh = segSize(seg), w = wh[0], h = wh[1];
+    const g = svgEl('g', {class:'seg', 'data-id':seg.id, tabindex:'0', role:'button',
+      'aria-label': seg.id + ' — ' + seg.latinName});
+    const tt = svgEl('title');
+    tt.textContent = seg.id + ' · ' + seg.latinName;
+    g.appendChild(tt);
+
+    /* intervertebral disc above this vertebra (the one whose herniation hits this root) */
+    const prev = SEGMENTS[i-1];
+    if (prev && prev.region !== 'sacral') {
+      const pp = POS[prev.id], pw = segSize(prev)[0], ph = segSize(prev)[1];
+      const mx = (x + pp[0]) / 2, my = (y + pp[1]) / 2;
+      const dw = Math.min(w, pw) * 0.9;
+      const gap = (y - pp[1]) - (h + ph) / 2;
+      const dh = Math.min(7, Math.max(3.5, gap));
+      g.appendChild(svgEl('rect', {class:'disc', x:(mx - dw/2).toFixed(1), y:(my - dh/2).toFixed(1),
+        width:dw.toFixed(1), height:dh.toFixed(1), rx:2}));
+    }
+
+    g.appendChild(svgEl('path', {class:'arch', d:'M ' + (x - w/2 + 3) + ' ' + (y - h/2 + 2) +
+      ' h -7 v ' + (h - 4) + ' h 7 z'}));
+    g.appendChild(svgEl('path', {class:'spinous', d: spinousD(x, y, w, h, seg)}));
+    g.appendChild(svgEl('rect', {class:'bone', x:(x - w/2), y:(y - h/2), width:w, height:h, rx:3}));
+
+    const n = nerveGeom(x, y, w, h, seg.region);
+    g.appendChild(svgEl('path', {class:'nerve', d:n.d}));
+    g.appendChild(svgEl('circle', {class:'ganglion', cx:n.gx, cy:n.gy, r:2.4}));
+    g.appendChild(svgEl('circle', {class:'tip', cx:n.tx, cy:n.ty, r:2.2}));
+
+    g.appendChild(svgEl('line', {class:'tick', x1:(x + w/2 + 4).toFixed(1), y1:y, x2:172, y2:y}));
+    const lab = svgEl('text', {class:'lab-txt', x:177, y:(y + 3.6)});
+    lab.textContent = seg.id;
+    g.appendChild(lab);
+
+    g.addEventListener('mouseenter', function(){ hoverItem({type:'segment', id:seg.id}); });
+    g.addEventListener('mouseleave', function(){ hoverItem(null); });
+    g.addEventListener('focus', function(){ hoverItem({type:'segment', id:seg.id}); });
+    g.addEventListener('blur', function(){ hoverItem(null); });
+    g.addEventListener('click', function(ev){ ev.stopPropagation(); selectItem({type:'segment', id:seg.id}); });
+    g.addEventListener('keydown', function(ev){
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectItem({type:'segment', id:seg.id}); }
+    });
+    gSegs.appendChild(g);
+  });
+  svg.appendChild(gSegs);
+
+  /* --- region brackets --- */
+  const gReg = svgEl('g');
+  const rshort = {cervical:'ШИЕН ОТДЕЛ', thoracic:'ГРЪДЕН ОТДЕЛ', lumbar:'ПОЯСЕН ОТДЕЛ', sacral:'КРЪСТЦОВ'};
+  ['cervical','thoracic','lumbar','sacral'].forEach(function(r){
+    const list = SEGMENTS.filter(function(s){ return s.region === r; });
+    if (!list.length) return;
+    const y1 = POS[list[0].id][1] - 9;
+    const y2 = POS[list[list.length-1].id][1] + 9;
+    const mid = (y1 + y2) / 2;
+    gReg.appendChild(svgEl('line', {class:'rg-line', x1:201, y1:y1, x2:201, y2:y2}));
+    gReg.appendChild(svgEl('line', {class:'rg-line', x1:201, y1:y1, x2:207, y2:y1}));
+    gReg.appendChild(svgEl('line', {class:'rg-line', x1:201, y1:y2, x2:207, y2:y2}));
+    const txt = svgEl('text', {class:'rg-txt', x:228, y:mid, 'text-anchor':'middle',
+      transform:'rotate(90 228 ' + mid + ')'});
+    txt.textContent = rshort[r];
+    gReg.appendChild(txt);
+  });
+  svg.appendChild(gReg);
+
+  svg.addEventListener('click', function(ev){
+    if (ev.target && ev.target.closest && ev.target.closest('.seg')) return;
+    selectItem(null);
+  });
+  return svg;
+}
+/* =========================================================================
+   BODY BUILDER — front + back dermatome silhouette (SVG, clipped zones)
+   ========================================================================= */
+function buildBody(){
+  const svg = svgEl('svg', {
+    viewBox:'30 0 340 466', class:'body-svg', role:'img',
+    'aria-label':'Дерматомна карта на човешкото тяло — преден и заден изглед'
+  });
+  const defs = svgEl('defs');
+  const clip = svgEl('clipPath', {id:'clip-body'});
+  BODY_SHAPES.forEach(function(sh){ clip.appendChild(shapeEl(sh)); });
+  defs.appendChild(clip);
+  svg.appendChild(defs);
+
+  [['front', ZONES_FRONT, 0], ['back', ZONES_BACK, 200]].forEach(function(cfg){
+    const view = cfg[0], zones = cfg[1], dx = cfg[2];
+    const g = svgEl('g', {class:'bodywrap', 'data-view':view});
+    if (dx) g.setAttribute('transform', 'translate(' + dx + ',0)');
+    BODY_SHAPES.forEach(function(sh){ g.appendChild(shapeEl(sh, 'body-shape')); });
+
+    const zg = svgEl('g', {'clip-path':'url(#clip-body)'});
+    zones.forEach(function(z){
+      z.shapes.forEach(function(sh){
+        const e = shapeEl(sh, 'zone');
+        e.setAttribute('data-zone', z.id);
+        const ti = svgEl('title');
+        ti.textContent = z.label + (z.segments.length ? ' — ' + z.segments.join(', ') : '');
+        e.appendChild(ti);
+        zg.appendChild(e);
+      });
+    });
+    g.appendChild(zg);
+
+    const label = svgEl('text', {class:'view-label', x:100, y:458, 'text-anchor':'middle'});
+    label.textContent = (view === 'front') ? 'ОТПРЕД' : 'ОТЗАД';
+    g.appendChild(label);
+    svg.appendChild(g);
+  });
+  return svg;
+}
+/* =========================================================================
+   STATE + HIGHLIGHT ENGINE
+   ========================================================================= */
+const state = {sel:null, hov:null, region:'all', query:''};
+const els = {};
+let lastDetailKey = '';
+
+function esc(s){
+  return String(s).replace(/[&<>"]/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];
+  });
+}
+function qsa(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+function focusItem(){ return state.hov || state.sel; }
+
+function itemKey(it){ return it ? it.type + ':' + it.id : ''; }
+
+function computeHighlight(item){
+  const hl = {segs:new Set(), zones:new Set(), organs:new Set(), symptoms:new Set()};
+  if (!item) return hl;
+  if (item.type === 'segment') {
+    const s = SEG_BY_ID[item.id];
+    if (!s) return hl;
+    hl.segs.add(s.id);
+    s.dermatomeZones.forEach(function(z){ hl.zones.add(z); });
+    s.innervatedOrgans.forEach(function(o){ hl.organs.add(o); });
+  } else if (item.type === 'organ') {
+    const o = ORGAN_BY_ID[item.id];
+    if (!o) return hl;
+    hl.organs.add(o.id);
+    o.segments.forEach(function(id){
+      hl.segs.add(id);
+      SEG_BY_ID[id].dermatomeZones.forEach(function(z){ hl.zones.add(z); });
+    });
+  } else if (item.type === 'zone') {
+    const z = ZONE_BY_ID[item.id];
+    if (!z) return hl;
+    hl.zones.add(z.id);
+    z.segments.forEach(function(id){
+      hl.segs.add(id);
+      SEG_BY_ID[id].innervatedOrgans.forEach(function(o){ hl.organs.add(o); });
+    });
+  } else if (item.type === 'symptom') {
+    const sy = SYMPTOMS.filter(function(s){ return s.id === item.id; })[0];
+    if (!sy) return hl;
+    hl.symptoms.add(sy.id);
+    sy.segments.forEach(function(id){
+      hl.segs.add(id);
+      SEG_BY_ID[id].dermatomeZones.forEach(function(z){ hl.zones.add(z); });
+    });
+  }
+  return hl;
+}
+
+function applyHighlight(){
+  const hl = computeHighlight(focusItem());
+  els.spine.classList.toggle('has-active', hl.segs.size > 0);
+  qsa('.seg', els.spine).forEach(function(g){
+    g.classList.toggle('active', hl.segs.has(g.getAttribute('data-id')));
+  });
+  qsa('.zone', els.body).forEach(function(z){
+    z.classList.toggle('active', hl.zones.has(z.getAttribute('data-zone')));
+  });
+  qsa('.bodywrap', els.body).forEach(function(w){
+    w.classList.toggle('has-active', hl.zones.size > 0);
+  });
+  qsa('.organ', els.organList).forEach(function(o){
+    o.classList.toggle('active', hl.organs.has(o.getAttribute('data-id')));
+  });
+  qsa('.chip[data-symptom]', els.symptomList).forEach(function(c){
+    c.classList.toggle('active', hl.symptoms.has(c.getAttribute('data-symptom')));
+  });
+}
+
+/* --- region + query filtering (dims what does not match) --- */
+let matchSet = null;
+function applyFilter(){
+  qsa('.seg', els.spine).forEach(function(g){
+    const seg = SEG_BY_ID[g.getAttribute('data-id')];
+    const okRegion = state.region === 'all' || seg.region === state.region;
+    const okQuery = !matchSet || matchSet.has(seg.id);
+    g.classList.toggle('filtered', !(okRegion && okQuery));
+  });
+  qsa('.organ', els.organList).forEach(function(o){
+    const org = ORGAN_BY_ID[o.getAttribute('data-id')];
+    let ok = state.region === 'all' || org.segments.some(function(id){ return SEG_BY_ID[id].region === state.region; });
+    if (ok && matchSet) {
+      ok = org.segments.some(function(id){ return matchSet.has(id); });
+    }
+    o.classList.toggle('dim', !ok);
+  });
+}
+
+function hoverItem(it){
+  const a = itemKey(state.hov), b = itemKey(it);
+  if (a === b) return;
+  state.hov = it;
+  applyHighlight();
+  renderDetail();
+}
+function selectItem(it){
+  const a = itemKey(state.sel), b = itemKey(it);
+  state.sel = it;
+  if (a === b) { applyHighlight(); renderDetail(); return; }
+  applyHighlight();
+  renderDetail();
+  if (it && it.type === 'segment') {
+    const g = qsa('.seg', els.spine).filter(function(x){ return x.getAttribute('data-id') === it.id; })[0];
+    if (g && g.scrollIntoView) g.scrollIntoView({block:'nearest', behavior:'smooth'});
+  }
+}
+/* =========================================================================
+   DETAIL PANEL
+   ========================================================================= */
+function segChips(ids){
+  return ids.map(function(id){
+    return '<button class="chip" data-segchip="' + id + '">' + id + '</button>';
+  }).join('');
+}
+function discLabel(seg){
+  const i = SEGMENTS.indexOf(seg);
+  const prev = SEGMENTS[i-1];
+  if (!prev || prev.region === 'sacral') return '';
+  return 'Диск над прешлена: ' + prev.id + '–' + seg.id + ' — хернията му прищипва корен ' + seg.id + '.';
+}
+function detailSegment(seg){
+  const reg = REGIONS[seg.region];
+  const organs = seg.innervatedOrgans.map(function(id){
+    return '<button class="chip" data-organ="' + id + '">' + esc(ORGAN_BY_ID[id].name) + '</button>';
+  }).join('');
+  const zones = seg.dermatomeZones.length
+    ? seg.dermatomeZones.map(function(id){
+        return '<button class="chip" data-zonechip="' + id + '">' + esc(ZONE_BY_ID[id].label) + '</button>';
+      }).join('')
+    : '<span class="d-note">Няма собствен дерматом — C1 не излиза като самостоятелен корен.</span>';
+  const syms = seg.commonSymptoms.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('');
+  const disc = discLabel(seg);
+  return '<div class="d-head"><div class="d-id">' + seg.id + '</div><div><h3>' + esc(seg.latinName) + '</h3>' +
+      '<span class="badge">' + esc(reg.label) + ' · ' + reg.range + '</span></div></div>' +
+    (disc ? '<div class="d-block"><p class="d-note">' + esc(disc) + '</p></div>' : '') +
+    '<div class="d-block"><h4>Инервирани органи и структури</h4><div class="chips">' + organs + '</div></div>' +
+    '<div class="d-block"><h4>Изтръпване (радикулопатия)</h4><p>' + esc(seg.numbnessPattern) + '</p></div>' +
+    '<div class="d-block"><h4>Двигателна слабост</h4><p>' + esc(seg.motorWeakness) + '</p></div>' +
+    '<div class="d-block"><h4>Чести оплаквания</h4><ul>' + syms + '</ul></div>' +
+    '<div class="d-block"><h4>Дерматомни зони</h4><div class="chips">' + zones + '</div></div>';
+}
+function detailOrgan(o){
+  return '<div class="d-head"><div class="d-id text">' + esc(o.abbr) + '</div><div><h3>' + esc(o.name) + '</h3>' +
+      '<span class="badge">' + o.segments.length + ' прешлена</span></div></div>' +
+    '<div class="d-block"><p class="d-note">' + esc(o.hint) + '</p></div>' +
+    '<div class="d-block"><h4>Инервация от сегменти</h4><div class="chips">' + segChips(o.segments) + '</div></div>';
+}
+function detailZone(z){
+  if (!z.segments.length) {
+    return '<div class="d-head"><div class="d-id text">V</div><div><h3>' + esc(z.label) + '</h3>' +
+        '<span class="badge">извън спиналните дерматоми</span></div></div>' +
+      '<div class="d-block"><p>' + esc(z.note) + '</p></div>';
+  }
+  const first = SEG_BY_ID[z.segments[0]];
+  const extra = z.segments.length > 1
+    ? '<div class="d-block"><h4>Всички сегменти на зоната</h4><div class="chips">' + segChips(z.segments) + '</div></div>'
+    : '';
+  return '<div class="d-head"><div class="d-id text">' + z.segments.join('/') + '</div><div><h3>' + esc(z.label) + '</h3>' +
+      '<span class="badge">' + (z.view === 'front' ? 'преден изглед' : 'заден изглед') + '</span></div></div>' +
+    '<div class="d-block"><h4>Изтръпване в тази зона</h4><p>' + esc(first.numbnessPattern) + '</p></div>' +
+    '<div class="d-block"><h4>Възможна слабост</h4><p>' + esc(first.motorWeakness) + '</p></div>' +
+    extra +
+    '<div class="d-block"><h4>Премини към</h4><div class="chips">' + segChips([first.id]) + '</div></div>';
+}
+function detailSymptom(sy){
+  return '<div class="d-head"><div class="d-id text">!</div><div><h3>' + esc(sy.name) + '</h3>' +
+      '<span class="badge">' + sy.segments.length + ' възможни нива</span></div></div>' +
+    '<div class="d-block"><h4>Засегнати сегменти</h4><div class="chips">' + segChips(sy.segments) + '</div></div>' +
+    '<div class="d-block"><p class="d-note">Посочи прешлен или зона, за да видиш точното разпределение на изтръпването и възможната двигателна слабост.</p></div>';
+}
+function detailEmpty(){
+  return '<p class="empty"><strong>Избери прешлен, орган или зона.</strong><br>' +
+    'Посочи прешлен от гръбнака, за да видиш инервацията, изтръпването и слабостта. ' +
+    'Или посочи орган отляво / зона от силуета — картата ще освети връзката. ' +
+    'Клик заключва избора, <kbd>Esc</kbd> го изчиства.</p>';
+}
+function renderDetail(){
+  const item = state.sel || state.hov;
+  const key = itemKey(item) + '|' + (state.sel ? 'sel' : 'hov');
+  if (key === lastDetailKey) return;
+  lastDetailKey = key;
+  let html;
+  if (!item) html = detailEmpty();
+  else if (item.type === 'segment') html = detailSegment(SEG_BY_ID[item.id]);
+  else if (item.type === 'organ') html = detailOrgan(ORGAN_BY_ID[item.id]);
+  else if (item.type === 'zone') html = detailZone(ZONE_BY_ID[item.id]);
+  else html = detailSymptom(SYMPTOMS.filter(function(s){ return s.id === item.id; })[0]);
+  els.detail.innerHTML = html;
+}
+/* =========================================================================
+   LEFT COLUMN LISTS + TOP BAR
+   ========================================================================= */
+function segRange(ids){
+  const idx = ids.map(function(id){
+    return SEGMENTS.map(function(s){ return s.id; }).indexOf(id);
+  }).sort(function(a,b){ return a - b; });
+  let contiguous = true;
+  for (let i = 1; i < idx.length; i++) if (idx[i] !== idx[i-1] + 1) contiguous = false;
+  if (contiguous && idx.length) {
+    return idx.length > 1
+      ? SEGMENTS[idx[0]].id + '–' + SEGMENTS[idx[idx.length-1]].id
+      : SEGMENTS[idx[0]].id;
+  }
+  return SEGMENTS[idx[0]].id + ' +' + (idx.length - 1);
+}
+
+function buildOrganList(){
+  els.organList.innerHTML = ORGANS.map(function(o){
+    return '<button class="organ" type="button" data-id="' + o.id + '">' +
+      '<span class="abbr">' + esc(o.abbr) + '</span>' +
+      '<span class="oname">' + esc(o.name) + '</span>' +
+      '<span class="segs">' + esc(segRange(o.segments)) + '</span></button>';
+  }).join('');
+  qsa('.organ', els.organList).forEach(function(b){
+    const id = b.getAttribute('data-id');
+    b.addEventListener('mouseenter', function(){ hoverItem({type:'organ', id:id}); });
+    b.addEventListener('mouseleave', function(){ hoverItem(null); });
+    b.addEventListener('focus', function(){ hoverItem({type:'organ', id:id}); });
+    b.addEventListener('blur', function(){ hoverItem(null); });
+    b.addEventListener('click', function(){ selectItem({type:'organ', id:id}); });
+  });
+}
+
+function buildSymptomList(){
+  els.symptomList.innerHTML = SYMPTOMS.map(function(sy){
+    return '<button class="chip" type="button" data-symptom="' + sy.id + '">' + esc(sy.name) + '</button>';
+  }).join('');
+  qsa('.chip[data-symptom]', els.symptomList).forEach(function(b){
+    const id = b.getAttribute('data-symptom');
+    b.addEventListener('mouseenter', function(){ hoverItem({type:'symptom', id:id}); });
+    b.addEventListener('mouseleave', function(){ hoverItem(null); });
+    b.addEventListener('click', function(){ selectItem({type:'symptom', id:id}); });
+  });
+}
+
+function buildFilters(){
+  const defs = [{id:'all', label:'Всички'}].concat(Object.keys(REGIONS).map(function(k){
+    return {id:k, label:REGIONS[k].short};
+  }));
+  els.filters.innerHTML = defs.map(function(d){
+    return '<button class="fbtn' + (d.id === 'all' ? ' on' : '') + '" type="button" data-region="' + d.id + '">' +
+      esc(d.label) + '</button>';
+  }).join('');
+  qsa('.fbtn', els.filters).forEach(function(b){
+    b.addEventListener('click', function(){
+      state.region = b.getAttribute('data-region');
+      qsa('.fbtn', els.filters).forEach(function(x){ x.classList.toggle('on', x === b); });
+      applyFilter();
+    });
+  });
+}
+/* =========================================================================
+   SEARCH — vertebrae, organs, dermatome zones and symptoms in real time
+   ========================================================================= */
+const SEARCH_INDEX = [];
+function buildIndex(){
+  SEGMENTS.forEach(function(s){
+    const organNames = s.innervatedOrgans.map(function(id){ return ORGAN_BY_ID[id].name; }).join(' ');
+    const zoneWords = s.dermatomeZones.map(function(id){
+      return ZONE_BY_ID[id].label + ' ' + (ZONE_SYN[id] || '');
+    }).join(' ');
+    SEARCH_INDEX.push({
+      type:'segment', id:s.id, key:s.id, title:s.latinName, sub:REGIONS[s.region].label,
+      hay:[s.id, s.latinName, REGIONS[s.region].label, REGION_SYN[s.region] || '', organNames, zoneWords,
+           s.numbnessPattern, s.motorWeakness, s.commonSymptoms.join(' ')].join(' ').toLowerCase()
+    });
+  });
+  ORGANS.forEach(function(o){
+    SEARCH_INDEX.push({type:'organ', id:o.id, key:o.abbr, title:o.name, sub:'орган · ' + segRange(o.segments),
+      hay:(o.name + ' ' + o.abbr + ' ' + o.hint).toLowerCase()});
+  });
+  ZONES.forEach(function(z){
+    SEARCH_INDEX.push({type:'zone', id:z.id, key:(z.segments.join(' ') || 'V'), title:z.label,
+      sub:'дерматом · ' + (z.view === 'front' ? 'отпред' : 'отзад'),
+      hay:(z.label + ' ' + (ZONE_SYN[z.id] || '')).toLowerCase()});
+  });
+  SYMPTOMS.forEach(function(sy){
+    SEARCH_INDEX.push({type:'symptom', id:sy.id, key:'!', title:sy.name, sub:'симптом · ' + sy.segments.join(', '),
+      hay:sy.name.toLowerCase()});
+  });
+}
+
+function searchIndex(q){
+  const tokens = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return [];
+  return SEARCH_INDEX.filter(function(e){
+    return tokens.every(function(t){ return e.hay.indexOf(t) !== -1; });
+  });
+}
+
+const GROUP_LABEL = {segment:'Прешлени', organ:'Органи и структури', zone:'Дерматомни зони', symptom:'Симптоми'};
+const GROUP_ORDER = ['segment','organ','zone','symptom'];
+
+function matchedSegments(res){
+  const set = new Set();
+  res.forEach(function(e){
+    if (e.type === 'segment') { set.add(e.id); return; }
+    if (e.type === 'organ') ORGAN_BY_ID[e.id].segments.forEach(function(id){ set.add(id); });
+    if (e.type === 'zone') ZONE_BY_ID[e.id].segments.forEach(function(id){ set.add(id); });
+    if (e.type === 'symptom') {
+      SYMPTOMS.filter(function(s){ return s.id === e.id; })[0].segments.forEach(function(id){ set.add(id); });
+    }
+  });
+  return set;
+}
+
+function renderResults(res, q){
+  if (!q) { els.results.hidden = true; els.results.innerHTML = ''; return; }
+  if (!res.length) {
+    els.results.innerHTML = '<div class="res-empty">Няма съвпадение за „' + esc(q) + '“. Пробвай: L5, ишиас, черен дроб, палец.</div>';
+    els.results.hidden = false;
+    return;
+  }
+  let html = '';
+  GROUP_ORDER.forEach(function(type){
+    const items = res.filter(function(e){ return e.type === type; }).slice(0, 8);
+    if (!items.length) return;
+    html += '<div class="res-group">' + GROUP_LABEL[type] + '</div>';
+    items.forEach(function(e){
+      html += '<button class="res-item" type="button" data-type="' + e.type + '" data-id="' + e.id + '">' +
+        '<span class="k">' + esc(e.key) + '</span>' +
+        '<span>' + esc(e.title) + ' <small>· ' + esc(e.sub) + '</small></span></button>';
+    });
+  });
+  els.results.innerHTML = html;
+  els.results.hidden = false;
+  qsa('.res-item', els.results).forEach(function(b){
+    b.addEventListener('click', function(){
+      selectItem({type:b.getAttribute('data-type'), id:b.getAttribute('data-id')});
+      els.results.hidden = true;
+    });
+  });
+}
+
+function onSearchInput(){
+  const q = els.search.value;
+  state.query = q;
+  const res = searchIndex(q);
+  matchSet = q.trim() ? matchedSegments(res) : null;
+  applyFilter();
+  renderResults(res, q.trim());
+}
+
+function clearSearch(){
+  els.search.value = '';
+  state.query = '';
+  matchSet = null;
+  els.results.hidden = true;
+  applyFilter();
+}
+/* =========================================================================
+   THEME + INIT
+   ========================================================================= */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  els.themeBtn.textContent = (t === 'dark') ? '☾' : '☀';
+  els.themeBtn.setAttribute('aria-label', (t === 'dark') ? 'Превключи на светла тема' : 'Превключи на тъмна тема');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', (t === 'dark') ? '#0b0f17' : '#eef2f8');
+}
+function initTheme(){
+  let t = 'dark';
+  try { t = localStorage.getItem('spine-map-theme') || 'dark'; } catch (e) { /* storage blocked */ }
+  applyTheme(t === 'light' ? 'light' : 'dark');
+  els.themeBtn.addEventListener('click', function(){
+    const next = (document.documentElement.getAttribute('data-theme') === 'dark') ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('spine-map-theme', next); } catch (e) { /* storage blocked */ }
+  });
+}
+
+function init(){
+  els.spineHost = document.getElementById('spineHost');
+  els.bodyHost = document.getElementById('bodyHost');
+  els.organList = document.getElementById('organList');
+  els.symptomList = document.getElementById('symptomList');
+  els.filters = document.getElementById('filters');
+  els.detail = document.getElementById('detailPanel');
+  els.search = document.getElementById('search');
+  els.results = document.getElementById('results');
+  els.themeBtn = document.getElementById('themeBtn');
+
+  els.spine = buildSpine();
+  els.spineHost.appendChild(els.spine);
+  els.body = buildBody();
+  els.bodyHost.appendChild(els.body);
+
+  buildOrganList();
+  buildSymptomList();
+  buildFilters();
+  buildIndex();
+  initTheme();
+  renderDetail();
+  applyHighlight();
+  applyFilter();
+
+  /* body silhouette: delegated hover / click on zones */
+  els.body.addEventListener('mousemove', function(ev){
+    const z = ev.target && ev.target.closest ? ev.target.closest('.zone') : null;
+    hoverItem(z ? {type:'zone', id:z.getAttribute('data-zone')} : null);
+  });
+  els.body.addEventListener('mouseleave', function(){ hoverItem(null); });
+  els.body.addEventListener('click', function(ev){
+    const z = ev.target && ev.target.closest ? ev.target.closest('.zone') : null;
+    if (z) selectItem({type:'zone', id:z.getAttribute('data-zone')});
+  });
+
+  /* search */
+  els.search.addEventListener('input', onSearchInput);
+  els.search.addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter') {
+      const res = searchIndex(els.search.value);
+      if (res.length) { selectItem({type:res[0].type, id:res[0].id}); els.results.hidden = true; }
+    } else if (ev.key === 'Escape') {
+      clearSearch();
+    }
+  });
+  document.addEventListener('click', function(ev){
+    if (ev.target && ev.target.closest && !ev.target.closest('.search-wrap')) els.results.hidden = true;
+  });
+
+  /* Esc clears the locked selection */
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape' && document.activeElement !== els.search) {
+      selectItem(null);
+      els.results.hidden = true;
+    }
+  });
+
+  /* chips inside the detail panel */
+  els.detail.addEventListener('click', function(ev){
+    const b = ev.target && ev.target.closest ? ev.target.closest('[data-organ],[data-segchip],[data-zonechip]') : null;
+    if (!b) return;
+    if (b.hasAttribute('data-organ')) selectItem({type:'organ', id:b.getAttribute('data-organ')});
+    else if (b.hasAttribute('data-segchip')) selectItem({type:'segment', id:b.getAttribute('data-segchip')});
+    else if (b.hasAttribute('data-zonechip')) selectItem({type:'zone', id:b.getAttribute('data-zonechip')});
+  });
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+</script>
+</body>
+</html>
