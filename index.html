@@ -170,9 +170,9 @@ svg.spine{height:min(80vh,900px);width:auto;max-width:100%;display:block;overflo
 svg.body-svg{width:100%;max-width:420px;height:auto;display:block}
 .body-shape{fill:var(--body-fill);stroke:none}
 .body-halo{fill:var(--body-stroke);stroke:none}
-.zone{fill:var(--accent);fill-opacity:.07;stroke:var(--border-2);stroke-width:.6;cursor:pointer;transition:fill-opacity .15s}
-.zone:hover{fill-opacity:.32}
-.zone.active{fill:var(--nerve);fill-opacity:.62;stroke:var(--nerve);stroke-width:.9;filter:drop-shadow(0 0 3px var(--nerve-glow))}
+.zone{fill:var(--accent);fill-opacity:.07;stroke:var(--border-2);stroke-width:.6;stroke-opacity:0;cursor:pointer;transition:fill-opacity .15s,stroke-opacity .15s}
+.zone:hover{fill-opacity:.32;stroke-opacity:.55}
+.zone.active{fill:var(--nerve);fill-opacity:.62;stroke:var(--nerve);stroke-opacity:1;stroke-width:.9;filter:drop-shadow(0 0 3px var(--nerve-glow))}
 .bodywrap.has-active .zone:not(.active){fill-opacity:.02}
 .view-label{font-size:9.5px;letter-spacing:2.4px;fill:var(--muted);font-weight:700}
 /* ---------- footer ---------- */
@@ -784,9 +784,9 @@ const ARM_ZONES = [
 const ZONES = [
   /* neck first, head on top so the chin stays face */
   zone('neck-front', 'Предна част на врата', ['C3'], 'front',
-    [{t:'path', d:capsuleD(100, BODY.neckTop - 2, BODY.neckR1 + 1, 100, BODY.neckBot + 2, BODY.neckR2 + 1)}]),
+    [{t:'rect', x:72, y:65, w:56, h:23}]),
   zone('neck-back', 'Задна част на врата', ['C3'], 'back',
-    [{t:'path', d:capsuleD(100, BODY.neckTop - 2, BODY.neckR1 + 1, 100, BODY.neckBot + 2, BODY.neckR2 + 1)}]),
+    [{t:'rect', x:72, y:65, w:56, h:23}]),
   zone('head-front', 'Лице', [], 'front', [{t:'path', d:HEAD_D}],
     'Лицето се инервира от тригеминалния нерв (n. trigeminus, V1–V3), а не от гръбначен корен. Затова изтръпване по лицето не е радикулопатия — то насочва към тригеминална невралгия или централна причина. Границата с шийните дерматоми (C2–C3) минава по долната челюст и зад ухото.'),
   zone('head-back', 'Тил (задна част на главата)', ['C2'], 'back', [{t:'path', d:HEAD_D}]),
